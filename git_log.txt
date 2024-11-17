@@ -1,0 +1,35 @@
+commit 151aa86178b7e55f228b296399957fc9791e5e9e (HEAD -> tema1)
+Author: TLG285 <mihai.tudoroiu2@yahoo.com>
+Date:   Sat Nov 16 10:36:11 2024 +0200
+
+    primul commit dupa ce am pierdut commit-urile vechi prin force push :(
+
+commit 19fa977230bd704087c86450a1485e6606b058fe (OOP/tema1)
+Author: tlg285 <mihai.tudoroiu2@yahoo.com>
+Date:   Sun Nov 3 15:49:02 2024 +0200
+
+    Primul test functioneaza
+
+commit 384b8760b1f56a6c0c96c1fbe47c57bce58c9dfb
+Author: tlg285 <mihai.tudoroiu2@yahoo.com>
+Date:   Sat Nov 2 20:33:55 2024 +0200
+
+    adaugarea unor noi clase
+
+commit 7db2ce49501ab97a161e2e5b8827eb06edb8bb4c
+Author: tlg285 <mihai.tudoroiu2@yahoo.com>
+Date:   Sat Nov 2 16:47:52 2024 +0200
+
+    Salvare progres test 1
+
+commit 90ceffcb736d13befb905e34490b95314f83d526
+Author: TLG285 <mihai.tudoroiu2@yahoo.com>
+Date:   Fri Nov 1 17:40:04 2024 +0200
+
+    incercare de adaugare a output-ului
+
+commit 3f1aa54df8b181b82cd84579574108d1a1f3f983
+Author: TLG285 <mihai.tudoroiu2@yahoo.com>
+Date:   Wed Oct 30 22:58:26 2024 +0200
+
+    incercare de adaugare a output-ului
