@@ -284,17 +284,13 @@ public class Table {
         if (currentPlayer == 1) {
             for (Card card : table.get(FRONT_ROW_PLAYER_2)) {
                 if (card.isTank()) {
-                    if (!attacker.isTank()) {
-                        return ("Attacked card is not of type 'Tank'.");
-                    }
+                    return ("Attacked card is not of type 'Tank'.");
                 }
             }
         } else {
             for (Card card : table.get(FRONT_ROW_PLAYER_1)) {
                 if (card.isTank()) {
-                    if (!attacker.isTank()) {
-                        return ("Attacked card is not of type 'Tank'.");
-                    }
+                    return ("Attacked card is not of type 'Tank'.");
                 }
             }
         }

@@ -1,8 +1,21 @@
+
+commit 62c0f54ddfd1f9b9a4feb536cc0abe00b9e6cd81 (HEAD -> tema0, OOP/tema0, master)
+Author: tlg285 <mihai.tudoroiu2@yahoo.com>
+Date:   Sun Nov 17 14:04:53 2024 +0200
+
+    Rezolvarea erorilor de codingstyle si finalizare README.md + gitlog, probleme la testul 15 la al doilea joc
+
+**aici am creeat un branch nou
 commit 151aa86178b7e55f228b296399957fc9791e5e9e (HEAD -> tema1)
 Author: TLG285 <mihai.tudoroiu2@yahoo.com>
 Date:   Sat Nov 16 10:36:11 2024 +0200
 
     primul commit dupa ce am pierdut commit-urile vechi prin force push :(
+.
+.
+.
+.
+**am avut un back-up local dar era foarte in urma
 
 commit 19fa977230bd704087c86450a1485e6606b058fe (OOP/tema1)
 Author: tlg285 <mihai.tudoroiu2@yahoo.com>
