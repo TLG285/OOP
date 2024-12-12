@@ -14,7 +14,6 @@ public final class Utils {
     private static final String RO_STR = "RO";
     private static final String POO_STR = "POOB";
 
-
     private static Random ibanRandom = new Random(IBAN_SEED);
     private static Random cardRandom = new Random(CARD_SEED);
 
@@ -23,6 +22,7 @@ public final class Utils {
      *
      * @return the IBAN as String
      */
+
     public static String generateIBAN() {
         StringBuilder sb = new StringBuilder(RO_STR);
         for (int i = 0; i < RO_STR.length(); i++) {

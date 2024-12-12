@@ -23,4 +23,14 @@ public class FindCommands {
         }
         return null;
     }
+    public static Account findAccountByAccountNumber(String accountNumber, ArrayList<User> users) {
+        for(User user : users) {
+            for(Account account : user.getAccounts()) {
+                if( account.getIBAN().equals(accountNumber)) {
+                    return account;
+                }
+            }
+        }
+        return null;
+    }
 }

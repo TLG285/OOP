@@ -12,7 +12,17 @@ public class Card {
     public Card() {
         this.cardNumber = Utils.generateCardNumber();
         status = "active";
-
     }
+    public boolean isFrozen(){
+        return status.equals("frozen");
+    }
+    public boolean isActive(){
+        return status.equals("active");
+    }
+    public boolean hasWarning(){
+        return status.equals("warning");
+    }
+
+
 }
 

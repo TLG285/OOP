@@ -26,9 +26,9 @@ public class DebugCommands {
             userNode.put("firstName", user.getFirstName());
             userNode.put("lastName", user.getLastName());
             userNode.put("email", user.getEmail());
-            ObjectNode accountInfo = mapper.createObjectNode();
             ArrayNode accountsInfo = mapper.createArrayNode();
             for (Account account : user.getAccounts()) {
+                ObjectNode accountInfo = mapper.createObjectNode();
                 accountInfo.put("IBAN", account.getIBAN());
                 accountInfo.put("balance", account.getBalance());
                 accountInfo.put("currency", account.getCurrency());
@@ -53,6 +53,7 @@ public class DebugCommands {
     }
 
     public static void printTransactions(User user, ArrayNode output) {
+        output.add(user.getTransactions());
 
     }
 

@@ -2,6 +2,7 @@ package org.poo.bank;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.poo.commands.ExchangeRate;
 import org.poo.entities.User;
 
 import java.util.ArrayList;
@@ -10,6 +11,6 @@ import java.util.ArrayList;
 @Setter
 public class Bank {
     ArrayList<User> users;
-    ArrayList<Account> accounts;
+    ArrayList<ExchangeRate> exchangeRate;
 
 }

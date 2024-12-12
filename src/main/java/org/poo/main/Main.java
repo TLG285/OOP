@@ -4,10 +4,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import jdk.jshell.execution.Util;
 import org.poo.checker.Checker;
 import org.poo.checker.CheckerConstants;
 import org.poo.commands.ExecuteCommands;
 import org.poo.fileio.*;
+import org.poo.utils.Utils;
 
 import java.io.File;
 import java.io.IOException;
@@ -96,7 +98,7 @@ public final class Main {
         ExecuteCommands.execute(inputData, output);
         ObjectWriter objectWriter = objectMapper.writerWithDefaultPrettyPrinter();
         objectWriter.writeValue(new File(filePath2), output);
-
+        Utils.resetRandom();
     }
 
     /**
