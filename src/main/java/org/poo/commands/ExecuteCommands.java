@@ -10,6 +10,7 @@ import org.poo.entities.User;
 import org.poo.fileio.*;
 import org.poo.find.FindCommands;
 import org.poo.paysystem.Pay;
+import org.poo.report.Report;
 
 import java.util.ArrayList;
 
@@ -24,7 +25,7 @@ public class ExecuteCommands {
         //aici se afla input-ul comerciantului
         CommerciantInput[] commerciants = inputData.getCommerciants();
         for (int i = 0; i < commands.length; i++) {
-            if (commands[i].getTimestamp() == 9) {
+            if (commands[i].getTimestamp() == 28) {
                 System.out.println("stop");
             }
             switch (commands[i].getCommand()) {
@@ -60,7 +61,7 @@ public class ExecuteCommands {
                     break;
                 case "createCard":
                     user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
-                    Account account = FindCommands.findAccountByIBAN(commands[i].getAccount(), user.getAccounts());
+                    Account account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
                     Card newCard = new Card();
                     account.addCard(newCard);
                     SetCommands.setCardStatus(newCard, "active");
@@ -74,7 +75,7 @@ public class ExecuteCommands {
                     break;
                 case "addFunds":
                     for (int j = 0; j < users.size(); j++) {
-                        account = FindCommands.findAccountByIBAN(commands[i].getAccount(), users.get(j).getAccounts());
+                        account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), users.get(j).getAccounts());
                         if (account != null) {
                             account.addFunds(commands[i].getAmount());
                         }
@@ -86,7 +87,7 @@ public class ExecuteCommands {
                     break;
                 case "createOneTimeCard":
                     user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
-                    account = FindCommands.findAccountByIBAN(commands[i].getAccount(), user.getAccounts());
+                    account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
                     OneTimeCard newOneTimeCard = new OneTimeCard();
                     assert account != null;
                     account.addOneTimeCard(newOneTimeCard);
@@ -116,7 +117,7 @@ public class ExecuteCommands {
                 case "setAlias":
                     user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
                     assert user != null;
-                    account = FindCommands.findAccountByIBAN(commands[i].getAccount(), user.getAccounts());
+                    account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
                     account.setAlias(commands[i].getAlias());
                     break;
                 case "checkCardStatus":
@@ -139,6 +140,23 @@ public class ExecuteCommands {
                     break;
                 case "splitPayment":
                     SendMoney.spiltPayment(users, commands[i], exchangeRates);
+                    break;
+                case "report":
+                    user = FindCommands.findUserByIBANAndUsers(commands[i].getAccount(), users);
+                    account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
+                    ObjectNode report = new ObjectMapper().createObjectNode();
+                    report.put("command", "report");
+                    ObjectNode outputReport = new ObjectMapper().createObjectNode();
+                    outputReport.put("IBAN", commands[i].getAccount());
+                    outputReport.put("balance", account.getBalance());
+                    outputReport.put("currency", account.getCurrency());
+                    ArrayNode reportOut = Report.report(user.getTransactions(), commands[i].getStartTimestamp(), commands[i].getEndTimestamp());
+                    outputReport.put("transactions", reportOut);
+                    report.put("output", outputReport);
+                    report.put("timestamp", commands[i].getTimestamp());
+                    output.add(report);
+                    break;
+                case "spendingReport":
                     break;
                 default:
                     break;

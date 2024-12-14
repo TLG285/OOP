@@ -64,28 +64,48 @@ public class SendMoney {
         List<String> accountsIBAN = input.getAccounts();
         for (User user : users) {
             for (Account account : user.getAccounts()) {
+                for (String accountIBAN : accountsIBAN) {
+                    if (account.getIBAN().equals(accountIBAN)
+                            && account.getBalance() < forEachAmount) {
+                        System.out.println("splitPayment nu poate avea loc \n" + input.getTimestamp());
+                        return null;
+                    }
+                }
+            }
+        }
+        for (User user : users) {
+            for (Account account : user.getAccounts()) {
                 double forEachExchanged = 0;
                 for (String accountIBAN : accountsIBAN) {
                     if (account.getIBAN().equals(accountIBAN)) {
                         double rate = exchangeRates.findExchangeRate(input.getCurrency(), account.getCurrency());
                         forEachExchanged = forEachAmount * rate;
                         account.setBalance(account.getBalance() - forEachExchanged);
+                        ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
+                        splitPaymentDetails.put("amount", forEachAmount);
+                        splitPaymentDetails.put("currency", input.getCurrency());
+                        splitPaymentDetails.put("description", CreateCommands.createStringSplit(input.getAmount(), input.getCurrency()));
+                        ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
+                        for (String accountInput : input.getAccounts()) {
+                            involvedAccounts.add(accountInput);
+                        }
+                        splitPaymentDetails.put("involvedAccounts", involvedAccounts);
+                        splitPaymentDetails.put("timestamp", input.getTimestamp());
+                        user.getTransactions().add(splitPaymentDetails);
                     }
                 }
-                ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
-                splitPaymentDetails.put("amount", forEachExchanged);
-                splitPaymentDetails.put("currency", input.getCurrency());
-                splitPaymentDetails.put("description", CreateCommands.createStringSplit(input.getAmount(), account.getCurrency()));
-                ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
-                for (String accountInput : input.getAccounts()) {
-                    involvedAccounts.add(accountInput);
-                }
-                splitPaymentDetails.put("involvedAccounts", involvedAccounts);
-                splitPaymentDetails.put("timestamp", input.getTimestamp());
-                user.getTransactions().add(splitPaymentDetails);
+
             }
         }
 
         return null;
+    }
+
+    public static void sendMoneyByIban() {
+
+    }
+
+    public static void checkMoneyBallance() {
+
     }
 }
