@@ -83,7 +83,6 @@ public class SendMoney {
                 splitPaymentDetails.put("involvedAccounts", involvedAccounts);
                 splitPaymentDetails.put("timestamp", input.getTimestamp());
                 user.getTransactions().add(splitPaymentDetails);
-                return splitPaymentDetails;
             }
         }
 

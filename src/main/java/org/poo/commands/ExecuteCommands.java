@@ -24,7 +24,7 @@ public class ExecuteCommands {
         //aici se afla input-ul comerciantului
         CommerciantInput[] commerciants = inputData.getCommerciants();
         for (int i = 0; i < commands.length; i++) {
-            if (commands[i].getTimestamp() == 40) {
+            if (commands[i].getTimestamp() == 9) {
                 System.out.println("stop");
             }
             switch (commands[i].getCommand()) {
