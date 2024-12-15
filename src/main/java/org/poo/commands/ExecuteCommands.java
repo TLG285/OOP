@@ -12,6 +12,7 @@ import org.poo.find.FindCommands;
 import org.poo.paysystem.Pay;
 import org.poo.report.Report;
 
+import java.sql.Array;
 import java.util.ArrayList;
 
 public class ExecuteCommands {
@@ -156,7 +157,24 @@ public class ExecuteCommands {
                     report.put("timestamp", commands[i].getTimestamp());
                     output.add(report);
                     break;
-                case "spendingReport":
+                case "spendingsReport":
+                    user = FindCommands.findUserByIBANAndUsers(commands[i].getAccount(), users);
+                    account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
+                    report = new ObjectMapper().createObjectNode();
+                    report.put("command", "spendingsReport");
+                    outputReport = new ObjectMapper().createObjectNode();
+                    outputReport.put("IBAN", commands[i].getAccount());
+                    outputReport.put("balance", account.getBalance());
+                    outputReport.put("currency", account.getCurrency());
+                    ArrayNode transactionsOut = new ObjectMapper().createArrayNode();
+                    transactionsOut = Report.spendingReportTransactions(user.getTransactions(), commands[i].getStartTimestamp(), commands[i].getEndTimestamp());
+                    outputReport.put("transactions", transactionsOut);
+                    ArrayNode commerciantsOut = new ObjectMapper().createArrayNode();
+                    commerciantsOut = Report.spendingReportCommerciants(user.getTransactions(), commands[i].getStartTimestamp(), commands[i].getEndTimestamp());
+                    outputReport.put("commerciants", commerciantsOut);
+                    report.put("output", outputReport);
+                    report.put("timestamp", commands[i].getTimestamp());
+                    output.add(report);
                     break;
                 default:
                     break;
