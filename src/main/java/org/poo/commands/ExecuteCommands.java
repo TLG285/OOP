@@ -26,7 +26,7 @@ public class ExecuteCommands {
         //aici se afla input-ul comerciantului
         CommerciantInput[] commerciants = inputData.getCommerciants();
         for (int i = 0; i < commands.length; i++) {
-            if (commands[i].getTimestamp() == 28) {
+            if (commands[i].getTimestamp() == 40) {
                 System.out.println("stop");
             }
             switch (commands[i].getCommand()) {
@@ -142,6 +142,8 @@ public class ExecuteCommands {
                 case "splitPayment":
                     SendMoney.spiltPayment(users, commands[i], exchangeRates);
                     break;
+                    //la urmatoarele teste am o problema mare la modul in care am retinut tranzactiile, eu le-am retinut
+                //pt fiecare user in parte si trebuia defapt pentru fiecare cont in parte
                 case "report":
                     user = FindCommands.findUserByIBANAndUsers(commands[i].getAccount(), users);
                     account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
