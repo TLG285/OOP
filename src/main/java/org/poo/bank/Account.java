@@ -17,6 +17,7 @@ public class Account {
     double balance;
     String currency;
     String type;
+    Double interestRate;
     ArrayList<Card> cards;
     int timestamp;
     double minBalance;
@@ -33,6 +34,7 @@ public class Account {
         this.timestamp = timestamp;
         this.alias = "nu_e_setat";
         minBalance = 0.0;
+        interestRate = 0.0;
         accountTransaction = new ObjectMapper().createArrayNode();
     }
 

@@ -26,7 +26,7 @@ public class ExecuteCommands {
         //aici se afla input-ul comerciantului
         CommerciantInput[] commerciants = inputData.getCommerciants();
         for (int i = 0; i < commands.length; i++) {
-            if (commands[i].getTimestamp() == 38) {
+            if (commands[i].getTimestamp() == 114) {
                 System.out.println("stop");
             }
             switch (commands[i].getCommand()) {
@@ -59,47 +59,20 @@ public class ExecuteCommands {
                     transactionMapper.put("description", "New account created");
                     transactionMapper.put("timestamp", commands[i].getTimestamp());
                     user.getTransactions().add(transactionMapper);
+                    user.getAccounts().getLast().getAccountTransaction().add(transactionMapper);
                     break;
                 case "createCard":
-                    user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
-                    Account account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
-                    Card newCard = new Card();
-                    account.addCard(newCard);
-                    SetCommands.setCardStatus(newCard, "active");
-                    ObjectNode cardDetails = new ObjectMapper().createObjectNode();
-                    cardDetails.put("timestamp", commands[i].getTimestamp());
-                    cardDetails.put("description", "New card created");
-                    cardDetails.put("card", account.getCards().getLast().getCardNumber());
-                    cardDetails.put("cardHolder", commands[i].getEmail());
-                    cardDetails.put("account", commands[i].getAccount());
-                    user.getTransactions().add(cardDetails);
+                    CreateCommands.createCard(commands[i], users);
                     break;
                 case "addFunds":
-                    for (int j = 0; j < users.size(); j++) {
-                        account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), users.get(j).getAccounts());
-                        if (account != null) {
-                            account.addFunds(commands[i].getAmount());
-                        }
-                    }
+                    AddCommands.Funds(commands[i], users);
                     break;
                 case "deleteAccount":
                     user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
                     DeleteCommands.deleteAccountByIBAN(user, commands[i].getAccount(), output, commands[i].getTimestamp());
                     break;
                 case "createOneTimeCard":
-                    user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
-                    account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
-                    OneTimeCard newOneTimeCard = new OneTimeCard();
-                    assert account != null;
-                    account.addOneTimeCard(newOneTimeCard);
-                    SetCommands.setCardStatus(newOneTimeCard, "active");
-                    cardDetails = new ObjectMapper().createObjectNode();
-                    cardDetails.put("timestamp", commands[i].getTimestamp());
-                    cardDetails.put("description", "New card created");
-                    cardDetails.put("card", account.getCards().getLast().getCardNumber());
-                    cardDetails.put("cardHolder", commands[i].getEmail());
-                    cardDetails.put("account", commands[i].getAccount());
-                    user.getTransactions().add(cardDetails);
+                    CreateCommands.createOneTimeCard(commands[i], users);
                     break;
                 case "deleteCard":
                     user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
@@ -118,7 +91,7 @@ public class ExecuteCommands {
                 case "setAlias":
                     user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
                     assert user != null;
-                    account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
+                    Account account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
                     account.setAlias(commands[i].getAlias());
                     break;
                 case "checkCardStatus":
@@ -149,7 +122,11 @@ public class ExecuteCommands {
                     output.add(executeSpendingsReport(commands[i], users));
                     break;
                 case "changeInterestRate":
-                    output.add(InterestCommands.changeInterestRate(commands[i], users));
+                    ObjectNode changeInterestRateOutput = InterestCommands.changeInterestRate(commands[i], users);
+                    if (changeInterestRateOutput != null) {
+                        output.add(InterestCommands.changeInterestRate(commands[i], users));
+
+                    }
                     break;
                 case "addInterest":
                     output.add(InterestCommands.addInterest(commands[i], users));

@@ -13,6 +13,10 @@ public class Card {
         this.cardNumber = Utils.generateCardNumber();
         status = "active";
     }
+    public void generateNewCard() {
+        this.cardNumber = Utils.generateCardNumber();
+        status = "active";
+    }
     public boolean isFrozen(){
         return status.equals("frozen");
     }

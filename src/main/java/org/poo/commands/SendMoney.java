@@ -8,9 +8,7 @@ import org.poo.bank.Account;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 public class SendMoney {
     public static void sendMoney(ArrayList<User> users, CommandInput input, ExchangeRate exchangeRates) {
@@ -80,8 +78,11 @@ public class SendMoney {
     public static ObjectNode spiltPayment(ArrayList<User> users, CommandInput input, ExchangeRate exchangeRates) {
         double forEachAmount = input.getAmount() / input.getAccounts().size();
         List<String> accountsIBAN = input.getAccounts();
-        HashMap<String, User> usersMap = new HashMap<>();
-        HashMap<String, Account> accountsMap = new HashMap<>();
+        List<String> sortedAccountsIBAN = new ArrayList<>(accountsIBAN);
+        Collections.sort(sortedAccountsIBAN);
+        TreeMap<String, User> usersMap = new TreeMap<>();
+        TreeMap<String, Account> accountsMap = new TreeMap<>();
+
         //adaugam conturile si useri in HashMap-uri pentru accces mai usor
         for (User user : users) {
             for (Account account : user.getAccounts()) {
@@ -94,7 +95,7 @@ public class SendMoney {
             }
         }
 
-        for (String accountIBAN : accountsIBAN) {
+        for (String accountIBAN : sortedAccountsIBAN) {
             Account account = accountsMap.get(accountIBAN);
             User user = usersMap.get(accountIBAN);
             if (account.getBalance() < forEachAmount) {
@@ -137,7 +138,6 @@ public class SendMoney {
                         account.getAccountTransaction().add(splitPaymentDetails);
                     }
                 }
-
             }
         }
 
@@ -151,7 +151,7 @@ public class SendMoney {
      * @param splitPaymentDetails this method adds the split payment details into account transactions and into users transactions
      */
     public static void addSplitPaymentDetails
-    (HashMap<String, Account> accounts, HashMap<String, User> users, List<String> accountsIBAN, ObjectNode
+    (TreeMap<String, Account> accounts, TreeMap<String, User> users, List<String> accountsIBAN, ObjectNode
             splitPaymentDetails) {
         for (String accountIBAN : accountsIBAN) {
             Account account = accounts.get(accountIBAN);

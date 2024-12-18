@@ -15,7 +15,7 @@ public class InterestCommands {
         Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
         ObjectNode report = new ObjectMapper().createObjectNode();
         if (account == null) {
-            return report;
+            return null;
         }
         if (!account.getType().equals("savings")) {
             report.put("command", command.getCommand());
@@ -27,7 +27,8 @@ public class InterestCommands {
             return report;
         }
         System.out.println("se poate schimba interest rate");
-        return report;
+        account.setInterestRate(command.getInterestRate());
+        return null;
     }
 
     public static ObjectNode addInterest(CommandInput command, ArrayList<User> users) {
@@ -47,6 +48,7 @@ public class InterestCommands {
             return report;
         }
         System.out.println("se poate schimba interestRate");
+        account.setBalance(account.getBalance() * (1 + account.getInterestRate()));
         return report;
     }
 }

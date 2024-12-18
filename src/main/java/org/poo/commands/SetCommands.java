@@ -7,6 +7,6 @@ import org.poo.fileio.CommandInput;
 public class SetCommands {
     public static void setCardStatus(Card card, String status) {
         card.setStatus(status);
-
     }
+
 }

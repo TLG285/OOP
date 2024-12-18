@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Card;
 import org.poo.fileio.CommandInput;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 
 public class DebugCommands {
@@ -16,6 +17,7 @@ public class DebugCommands {
      * @param output - formatul json
      *               metoda are ca rol generarea output-ului json pentru userii din program
      */
+
     public static void printUsers(ArrayList<User> users, ArrayNode output, CommandInput input) {
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode command = mapper.createObjectNode();

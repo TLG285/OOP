@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Account;
 import org.poo.bank.Card;
+import org.poo.bank.OneTimeCard;
 import org.poo.commands.CheckStatus;
 import org.poo.commands.ExchangeRate;
 import org.poo.commands.SetCommands;
@@ -34,6 +35,10 @@ public class Pay {
                         response.put("description", "Card payment");
                         response.put("amount", exchangedAmount);
                         response.put("commerciant", commandInput.getCommerciant());
+                        if (card.getClass().equals(OneTimeCard.class)) {
+                            System.out.println("aici se schimba numarul de card boss");
+                            card.generateNewCard();
+                        }
                         user.getTransactions().add(response);
                         account.getAccountTransaction().add(response);
                         return;
