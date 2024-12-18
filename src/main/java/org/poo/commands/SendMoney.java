@@ -1,5 +1,6 @@
 package org.poo.commands;
 
+import com.fasterxml.jackson.core.ObjectCodec;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -8,6 +9,7 @@ import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 public class SendMoney {
@@ -17,6 +19,7 @@ public class SendMoney {
         String accountIBAN = input.getAccount();
         String receiverIBAN = input.getReceiver();
         User currentUser = new User();
+        User receiverUser = new User();
         for (User user : users) {
             for (Account ac : user.getAccounts()) {
                 if (ac.getIBAN().equals(accountIBAN)) {
@@ -24,6 +27,7 @@ public class SendMoney {
                     account = ac;
                 }
                 if (ac.getIBAN().equals(receiverIBAN) || ac.getAlias().equals(receiverIBAN)) {
+                    receiverUser = user;
                     receiver = ac;
                 }
             }
@@ -36,9 +40,11 @@ public class SendMoney {
         }
         double conversionRate = exchangeRates.findExchangeRate(account.getCurrency(), receiver.getCurrency());
         double conversionAmount = input.getAmount() * conversionRate;
+
         //trebuie sa verific daca se poate trimite suma de bani
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode sendInfo = mapper.createObjectNode();
+        ObjectNode receiveInfo = mapper.createObjectNode();
         if (account.getBalance() - input.getAmount() >= 0) {
             account.removeFunds(input.getAmount());
             receiver.addFunds(conversionAmount);
@@ -50,27 +56,63 @@ public class SendMoney {
                 sendInfo.put("timestamp", input.getTimestamp());
                 sendInfo.put("transferType", "sent");
                 currentUser.getTransactions().add(sendInfo);
+                account.getAccountTransaction().add(sendInfo);
+            }
+            if (receiver.getIBAN().equals(receiverIBAN)) {
+                receiveInfo.put("amount", CreateCommands.createStringAmount(conversionAmount, receiver.getCurrency()));
+                receiveInfo.put("description", input.getDescription());
+                receiveInfo.put("receiverIBAN", input.getReceiver());
+                receiveInfo.put("senderIBAN", input.getAccount());
+                receiveInfo.put("timestamp", input.getTimestamp());
+                receiveInfo.put("transferType", "received");
+                receiverUser.getTransactions().add(receiveInfo);
+                receiver.getAccountTransaction().add(receiveInfo);
             }
 
         } else {
             sendInfo.put("description", "Insufficient funds");
             sendInfo.put("timestamp", input.getTimestamp());
             currentUser.getTransactions().add(sendInfo);
+            account.getAccountTransaction().add(sendInfo);
         }
     }
 
     public static ObjectNode spiltPayment(ArrayList<User> users, CommandInput input, ExchangeRate exchangeRates) {
         double forEachAmount = input.getAmount() / input.getAccounts().size();
         List<String> accountsIBAN = input.getAccounts();
+        HashMap<String, User> usersMap = new HashMap<>();
+        HashMap<String, Account> accountsMap = new HashMap<>();
+        //adaugam conturile si useri in HashMap-uri pentru accces mai usor
         for (User user : users) {
             for (Account account : user.getAccounts()) {
                 for (String accountIBAN : accountsIBAN) {
-                    if (account.getIBAN().equals(accountIBAN)
-                            && account.getBalance() < forEachAmount) {
-                        System.out.println("splitPayment nu poate avea loc \n" + input.getTimestamp());
-                        return null;
+                    if (accountIBAN.equals(account.getIBAN())) {
+                        accountsMap.put(accountIBAN, account);
+                        usersMap.put(accountIBAN, user);
                     }
                 }
+            }
+        }
+
+        for (String accountIBAN : accountsIBAN) {
+            Account account = accountsMap.get(accountIBAN);
+            User user = usersMap.get(accountIBAN);
+            if (account.getBalance() < forEachAmount) {
+                //trebuie sa trec prin fiecare cont si sa adaug split payment
+                ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
+                splitPaymentDetails.put("amount", forEachAmount);
+                splitPaymentDetails.put("currency", input.getCurrency());
+                splitPaymentDetails.put("description", CreateCommands.createStringSplitPaymentDescription(input.getAmount(), input.getCurrency()));
+                splitPaymentDetails.put("error", CreateCommands.createStringSplitPaymentError(accountIBAN));
+                ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
+                for (String addAccountIBAN : accountsIBAN) {
+                    involvedAccounts.add(addAccountIBAN);
+                }
+                splitPaymentDetails.put("involvedAccounts", involvedAccounts);
+                splitPaymentDetails.put("timestamp", input.getTimestamp());
+                addSplitPaymentDetails(accountsMap, usersMap, accountsIBAN, splitPaymentDetails);
+                System.out.println("splitPayment nu poate avea loc \n" + input.getTimestamp());
+                return null;
             }
         }
         for (User user : users) {
@@ -92,6 +134,7 @@ public class SendMoney {
                         splitPaymentDetails.put("involvedAccounts", involvedAccounts);
                         splitPaymentDetails.put("timestamp", input.getTimestamp());
                         user.getTransactions().add(splitPaymentDetails);
+                        account.getAccountTransaction().add(splitPaymentDetails);
                     }
                 }
 
@@ -99,6 +142,23 @@ public class SendMoney {
         }
 
         return null;
+    }
+
+    /**
+     * @param accounts
+     * @param users
+     * @param accountsIBAN
+     * @param splitPaymentDetails this method adds the split payment details into account transactions and into users transactions
+     */
+    public static void addSplitPaymentDetails
+    (HashMap<String, Account> accounts, HashMap<String, User> users, List<String> accountsIBAN, ObjectNode
+            splitPaymentDetails) {
+        for (String accountIBAN : accountsIBAN) {
+            Account account = accounts.get(accountIBAN);
+            User user = users.get(accountIBAN);
+            user.getTransactions().add(splitPaymentDetails);
+            account.getAccountTransaction().add(splitPaymentDetails);
+        }
     }
 
     public static void sendMoneyByIban() {

@@ -29,7 +29,6 @@ public class User {
     }
 
     public User() {
-
     }
 
     public void addAccount(Account account) {

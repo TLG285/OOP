@@ -26,7 +26,7 @@ public class ExecuteCommands {
         //aici se afla input-ul comerciantului
         CommerciantInput[] commerciants = inputData.getCommerciants();
         for (int i = 0; i < commands.length; i++) {
-            if (commands[i].getTimestamp() == 40) {
+            if (commands[i].getTimestamp() == 38) {
                 System.out.println("stop");
             }
             switch (commands[i].getCommand()) {
@@ -142,47 +142,94 @@ public class ExecuteCommands {
                 case "splitPayment":
                     SendMoney.spiltPayment(users, commands[i], exchangeRates);
                     break;
-                    //la urmatoarele teste am o problema mare la modul in care am retinut tranzactiile, eu le-am retinut
-                //pt fiecare user in parte si trebuia defapt pentru fiecare cont in parte
                 case "report":
-                    user = FindCommands.findUserByIBANAndUsers(commands[i].getAccount(), users);
-                    account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
-                    ObjectNode report = new ObjectMapper().createObjectNode();
-                    report.put("command", "report");
-                    ObjectNode outputReport = new ObjectMapper().createObjectNode();
-                    outputReport.put("IBAN", commands[i].getAccount());
-                    outputReport.put("balance", account.getBalance());
-                    outputReport.put("currency", account.getCurrency());
-                    ArrayNode reportOut = Report.report(user.getTransactions(), commands[i].getStartTimestamp(), commands[i].getEndTimestamp());
-                    outputReport.put("transactions", reportOut);
-                    report.put("output", outputReport);
-                    report.put("timestamp", commands[i].getTimestamp());
-                    output.add(report);
+                    output.add(executeReport(commands[i], users));
                     break;
                 case "spendingsReport":
-                    user = FindCommands.findUserByIBANAndUsers(commands[i].getAccount(), users);
-                    account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
-                    report = new ObjectMapper().createObjectNode();
-                    report.put("command", "spendingsReport");
-                    outputReport = new ObjectMapper().createObjectNode();
-                    outputReport.put("IBAN", commands[i].getAccount());
-                    outputReport.put("balance", account.getBalance());
-                    outputReport.put("currency", account.getCurrency());
-                    ArrayNode transactionsOut = new ObjectMapper().createArrayNode();
-                    transactionsOut = Report.spendingReportTransactions(user.getTransactions(), commands[i].getStartTimestamp(), commands[i].getEndTimestamp());
-                    outputReport.put("transactions", transactionsOut);
-                    ArrayNode commerciantsOut = new ObjectMapper().createArrayNode();
-                    commerciantsOut = Report.spendingReportCommerciants(user.getTransactions(), commands[i].getStartTimestamp(), commands[i].getEndTimestamp());
-                    outputReport.put("commerciants", commerciantsOut);
-                    report.put("output", outputReport);
-                    report.put("timestamp", commands[i].getTimestamp());
-                    output.add(report);
+                    output.add(executeSpendingsReport(commands[i], users));
+                    break;
+                case "changeInterestRate":
+                    output.add(InterestCommands.changeInterestRate(commands[i], users));
+                    break;
+                case "addInterest":
+                    output.add(InterestCommands.addInterest(commands[i], users));
                     break;
                 default:
                     break;
-
             }
         }
+    }
+
+    public static ObjectNode executeReport(CommandInput command, ArrayList<User> users) {
+        User user = FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
+        ObjectNode report = new ObjectMapper().createObjectNode();
+        if (user == null) {
+            report.put("command", command.getCommand());
+            ObjectNode outputStatus = new ObjectMapper().createObjectNode();
+            outputStatus.put("description", "Account not found");
+            outputStatus.put("timestamp", command.getTimestamp());
+            report.put("output", outputStatus);
+            report.put("timestamp", command.getTimestamp());
+            return report;
+        }
+        Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
+        if (account == null) {
+            report.put("command", command.getCommand());
+            ObjectNode outputStatus = new ObjectMapper().createObjectNode();
+            outputStatus.put("description", "Account not found");
+            outputStatus.put("timestamp", command.getTimestamp());
+            report.put("output", outputStatus);
+            report.put("timestamp", command.getTimestamp());
+            return report;
+        }
+        report.put("command", "report");
+        ObjectNode outputReport = new ObjectMapper().createObjectNode();
+        outputReport.put("IBAN", command.getAccount());
+        outputReport.put("balance", account.getBalance());
+        outputReport.put("currency", account.getCurrency());
+        ArrayNode reportOut = Report.report(account.getAccountTransaction(), command.getStartTimestamp(), command.getEndTimestamp());
+        outputReport.put("transactions", reportOut);
+        report.put("output", outputReport);
+        report.put("timestamp", command.getTimestamp());
+        return report;
+    }
+
+    public static ObjectNode executeSpendingsReport(CommandInput command, ArrayList<User> users) {
+        User user = FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
+        ObjectNode report = new ObjectMapper().createObjectNode();
+        if (user == null) {
+            report.put("command", command.getCommand());
+            ObjectNode outputStatus = new ObjectMapper().createObjectNode();
+            outputStatus.put("description", "Account not found");
+            outputStatus.put("timestamp", command.getTimestamp());
+            report.put("output", outputStatus);
+            report.put("timestamp", command.getTimestamp());
+            return report;
+        }
+        Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
+        if (account == null) {
+            report.put("command", command.getCommand());
+            ObjectNode outputStatus = new ObjectMapper().createObjectNode();
+            outputStatus.put("description", "Account not found");
+            outputStatus.put("timestamp", command.getTimestamp());
+            report.put("output", outputStatus);
+            report.put("timestamp", command.getTimestamp());
+            return report;
+        }
+        report.put("command", "spendingsReport");
+        ObjectNode outputReport = new ObjectMapper().createObjectNode();
+        outputReport.put("IBAN", command.getAccount());
+        outputReport.put("balance", account.getBalance());
+        outputReport.put("currency", account.getCurrency());
+        ArrayNode transactionsOut = new ObjectMapper().createArrayNode();
+        transactionsOut = Report.spendingReportTransactions(account.getAccountTransaction(), command.getStartTimestamp(), command.getEndTimestamp());
+        outputReport.put("transactions", transactionsOut);
+        ArrayNode commerciantsOut = new ObjectMapper().createArrayNode();
+        commerciantsOut = Report.spendingReportCommerciants(account.getAccountTransaction(), command.getStartTimestamp(), command.getEndTimestamp());
+        outputReport.put("commerciants", SortCommands.sortCommerciants(commerciantsOut));
+        report.put("output", outputReport);
+        report.put("timestamp", command.getTimestamp());
+        return report;
     }
 
     public static ArrayList<User> getUsersFromInput(ObjectInput input) {

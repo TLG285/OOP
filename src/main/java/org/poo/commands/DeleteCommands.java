@@ -28,6 +28,11 @@ public class DeleteCommands {
                     deleteContent.put("success", "Account deleted");
                     deleteContent.put("timestamp", timestamp);
                 } else {
+                    ObjectNode transactionAdd = mapper.createObjectNode();
+                    transactionAdd.put("description", "Account couldn't be deleted - there are funds remaining");
+                    transactionAdd.put("timestamp", timestamp);
+                    account.getAccountTransaction().add(transactionAdd);
+                    user.getTransactions().add(transactionAdd);
                     deleteContent.put("error", "Account couldn't be deleted - see org.poo.transactions for details");
                     deleteContent.put("timestamp", timestamp);
                 }

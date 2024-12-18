@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class Report {
     public static ArrayNode report(ArrayNode report, int start, int stop) {
@@ -26,7 +27,6 @@ public class Report {
             }
         }
         return filteredOutputArray;
-
     }
 
     public static ArrayNode spendingReportTransactions(ArrayNode report, int start, int stop) {
@@ -49,6 +49,7 @@ public class Report {
         }
         return filteredOutputArray;
     }
+
     public static ArrayNode spendingReportCommerciants(ArrayNode report, int start, int stop) {
         ArrayNode outputArray = new ObjectMapper().createArrayNode();
         outputArray = report.deepCopy();
@@ -62,7 +63,7 @@ public class Report {
                     //o sa trebuiasca sa adaug custom, doar anumite campuri
                     ObjectNode spendingReportOutput = new ObjectMapper().createObjectNode();
                     spendingReportOutput.put("commerciant", transaction.get("commerciant").asText());
-                    spendingReportOutput.put("total", transaction.get("amount").asText());
+                    spendingReportOutput.put("total", transaction.get("amount").asDouble());
                     filteredOutputArray.add(spendingReportOutput);
                     empty = false;
                 }
@@ -76,9 +77,10 @@ public class Report {
 //                // Clear the original ArrayNode and rebuild it with the sorted elements
 //                filteredOutputArray.removeAll();
 //                nodeList.forEach(filteredOutputArray::add);
+                // Sort the JSONArrayNode
+                //
                 return filteredOutputArray;
             }
-
         }
         return filteredOutputArray;
     }

@@ -35,6 +35,7 @@ public class Pay {
                         response.put("amount", exchangedAmount);
                         response.put("commerciant", commandInput.getCommerciant());
                         user.getTransactions().add(response);
+                        account.getAccountTransaction().add(response);
                         return;
                     }
 
@@ -49,6 +50,7 @@ public class Pay {
                         response.put("timestamp", commandInput.getTimestamp());
                         response.put("description", "The card is frozen");
                         user.getTransactions().add(response);
+                        account.getAccountTransaction().add(response);
                         return;
                     }
                     //cand balanta ajunge sa fie mai mica sau egala decat cea minima

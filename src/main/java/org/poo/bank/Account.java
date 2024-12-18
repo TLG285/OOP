@@ -1,6 +1,7 @@
 package org.poo.bank;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,9 +20,9 @@ public class Account {
     ArrayList<Card> cards;
     int timestamp;
     double minBalance;
+    ArrayNode accountTransaction;
 
     public Account() {
-
     }
 
     public Account(String currency, String type, int timestamp) {
@@ -32,6 +33,7 @@ public class Account {
         this.timestamp = timestamp;
         this.alias = "nu_e_setat";
         minBalance = 0.0;
+        accountTransaction = new ObjectMapper().createArrayNode();
     }
 
     public void addCard(Card card) {
@@ -43,9 +45,10 @@ public class Account {
 
     }
 
-    public boolean checkWarning(){
+    public boolean checkWarning() {
         return this.balance - this.minBalance <= 30;
     }
+
     public void addFunds(double funds) {
         this.balance += funds;
     }
