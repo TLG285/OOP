@@ -29,6 +29,7 @@ public class DebugCommands {
             userNode.put("lastName", user.getLastName());
             userNode.put("email", user.getEmail());
             ArrayNode accountsInfo = mapper.createArrayNode();
+
             for (Account account : user.getAccounts()) {
                 ObjectNode accountInfo = mapper.createObjectNode();
                 accountInfo.put("IBAN", account.getIBAN());

@@ -14,7 +14,7 @@ import java.util.ArrayList;
 public class CreateCommands {
     public static ObjectNode createCard(CommandInput command, ArrayList<User> users) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
-        if(user!=null){
+        if (user != null) {
             Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
             Card newCard = new Card();
             account.addCard(newCard);
@@ -31,11 +31,12 @@ public class CreateCommands {
         }
         return null;
     }
+
     public static void createOneTimeCard(CommandInput command, ArrayList<User> users) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
         OneTimeCard newOneTimeCard = new OneTimeCard();
-        if(account!=null){
+        if (account != null) {
             account.addOneTimeCard(newOneTimeCard);
             SetCommands.setCardStatus(newOneTimeCard, "active");
             ObjectNode cardDetails = new ObjectMapper().createObjectNode();
@@ -45,8 +46,10 @@ public class CreateCommands {
             cardDetails.put("cardHolder", command.getEmail());
             cardDetails.put("account", command.getAccount());
             user.getTransactions().add(cardDetails);
+            account.getAccountTransaction().add(cardDetails);
         }
     }
+
     public static String createStringAmount(Double amount, String unit) {
         return amount + " " + unit;
     }
@@ -61,5 +64,9 @@ public class CreateCommands {
 
     public static String createStringSplitPaymentDescription(double amount, String currency) {
         return "Split payment of " + amount + "0 " + currency;
+    }
+
+    public static String createStringInterestChange(double amount) {
+        return "Interest rate of the account changed to " + amount;
     }
 }

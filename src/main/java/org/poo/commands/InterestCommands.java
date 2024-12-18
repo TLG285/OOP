@@ -28,6 +28,11 @@ public class InterestCommands {
         }
         System.out.println("se poate schimba interest rate");
         account.setInterestRate(command.getInterestRate());
+        ObjectNode interestOutput = new ObjectMapper().createObjectNode();
+        interestOutput.put("description", CreateCommands.createStringInterestChange(command.getInterestRate()));
+        interestOutput.put("timestamp", command.getTimestamp());
+        user.getTransactions().add(interestOutput);
+        account.getAccountTransaction().add(interestOutput);
         return null;
     }
 

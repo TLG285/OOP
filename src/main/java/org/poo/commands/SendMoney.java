@@ -94,11 +94,14 @@ public class SendMoney {
                 }
             }
         }
-
         for (String accountIBAN : sortedAccountsIBAN) {
             Account account = accountsMap.get(accountIBAN);
             User user = usersMap.get(accountIBAN);
-            if (account.getBalance() < forEachAmount) {
+            double forEachExchanged = 0;
+            double rate = exchangeRates.findExchangeRate(input.getCurrency(), account.getCurrency());
+            forEachExchanged = forEachAmount * rate;
+            if (account.getBalance() < forEachExchanged) {
+
                 //trebuie sa trec prin fiecare cont si sa adaug split payment
                 ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
                 splitPaymentDetails.put("amount", forEachAmount);
@@ -116,31 +119,26 @@ public class SendMoney {
                 return null;
             }
         }
-        for (User user : users) {
-            for (Account account : user.getAccounts()) {
-                double forEachExchanged = 0;
-                for (String accountIBAN : accountsIBAN) {
-                    if (account.getIBAN().equals(accountIBAN)) {
-                        double rate = exchangeRates.findExchangeRate(input.getCurrency(), account.getCurrency());
-                        forEachExchanged = forEachAmount * rate;
-                        account.setBalance(account.getBalance() - forEachExchanged);
-                        ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
-                        splitPaymentDetails.put("amount", forEachAmount);
-                        splitPaymentDetails.put("currency", input.getCurrency());
-                        splitPaymentDetails.put("description", CreateCommands.createStringSplit(input.getAmount(), input.getCurrency()));
-                        ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
-                        for (String accountInput : input.getAccounts()) {
-                            involvedAccounts.add(accountInput);
-                        }
-                        splitPaymentDetails.put("involvedAccounts", involvedAccounts);
-                        splitPaymentDetails.put("timestamp", input.getTimestamp());
-                        user.getTransactions().add(splitPaymentDetails);
-                        account.getAccountTransaction().add(splitPaymentDetails);
-                    }
-                }
+        for (String accountIBAN : sortedAccountsIBAN) {
+            Account account = accountsMap.get(accountIBAN);
+            User user = usersMap.get(accountIBAN);
+            double forEachExchanged = 0;
+            double rate = exchangeRates.findExchangeRate(input.getCurrency(), account.getCurrency());
+            forEachExchanged = forEachAmount * rate;
+            account.setBalance(account.getBalance() - forEachExchanged);
+            ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
+            splitPaymentDetails.put("amount", forEachAmount);
+            splitPaymentDetails.put("currency", input.getCurrency());
+            splitPaymentDetails.put("description", CreateCommands.createStringSplit(input.getAmount(), input.getCurrency()));
+            ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
+            for (String accountInput : input.getAccounts()) {
+                involvedAccounts.add(accountInput);
             }
+            splitPaymentDetails.put("involvedAccounts", involvedAccounts);
+            splitPaymentDetails.put("timestamp", input.getTimestamp());
+            user.getTransactions().add(splitPaymentDetails);
+            account.getAccountTransaction().add(splitPaymentDetails);
         }
-
         return null;
     }
 
@@ -159,13 +157,5 @@ public class SendMoney {
             user.getTransactions().add(splitPaymentDetails);
             account.getAccountTransaction().add(splitPaymentDetails);
         }
-    }
-
-    public static void sendMoneyByIban() {
-
-    }
-
-    public static void checkMoneyBallance() {
-
     }
 }

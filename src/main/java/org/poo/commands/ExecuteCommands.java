@@ -26,9 +26,11 @@ public class ExecuteCommands {
         //aici se afla input-ul comerciantului
         CommerciantInput[] commerciants = inputData.getCommerciants();
         for (int i = 0; i < commands.length; i++) {
-            if (commands[i].getTimestamp() == 114) {
+            if (commands[i].getTimestamp() == 375) {
                 System.out.println("stop");
+
             }
+            System.out.println(commands[i].getTimestamp()+ "\n");
             switch (commands[i].getCommand()) {
                 case "printUsers":
                     DebugCommands.printUsers(users, output, commands[i]);
@@ -72,6 +74,7 @@ public class ExecuteCommands {
                     DeleteCommands.deleteAccountByIBAN(user, commands[i].getAccount(), output, commands[i].getTimestamp());
                     break;
                 case "createOneTimeCard":
+
                     CreateCommands.createOneTimeCard(commands[i], users);
                     break;
                 case "deleteCard":
@@ -195,6 +198,12 @@ public class ExecuteCommands {
         }
         report.put("command", "spendingsReport");
         ObjectNode outputReport = new ObjectMapper().createObjectNode();
+        if(account.getType().equals("savings")){
+            outputReport.put("error","This kind of report is not supported for a saving account");
+            report.put("output", outputReport);
+            report.put("timestamp", command.getTimestamp());
+            return report;
+        }
         outputReport.put("IBAN", command.getAccount());
         outputReport.put("balance", account.getBalance());
         outputReport.put("currency", account.getCurrency());

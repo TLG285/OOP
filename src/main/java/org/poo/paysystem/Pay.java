@@ -35,12 +35,28 @@ public class Pay {
                         response.put("description", "Card payment");
                         response.put("amount", exchangedAmount);
                         response.put("commerciant", commandInput.getCommerciant());
-                        if (card.getClass().equals(OneTimeCard.class)) {
-                            System.out.println("aici se schimba numarul de card boss");
-                            card.generateNewCard();
-                        }
                         user.getTransactions().add(response);
                         account.getAccountTransaction().add(response);
+                        if (card.getClass().equals(OneTimeCard.class)) {
+                            System.out.println("aici se schimba numarul de card boss");
+                            ObjectNode destroyCardNotify = new ObjectMapper().createObjectNode();
+                            destroyCardNotify.put("account", account.getIBAN());
+                            destroyCardNotify.put("card", card.getCardNumber());
+                            destroyCardNotify.put("cardHolder", user.getEmail());
+                            destroyCardNotify.put("description", "The card has been destroyed");
+                            destroyCardNotify.put("timestamp", commandInput.getTimestamp());
+                            user.getTransactions().add(destroyCardNotify);
+                            account.getAccountTransaction().add(destroyCardNotify);
+                            card.generateNewCard();
+                            ObjectNode createCardNotify = new ObjectMapper().createObjectNode();
+                            createCardNotify.put("account", account.getIBAN());
+                            createCardNotify.put("card", card.getCardNumber());
+                            createCardNotify.put("cardHolder", user.getEmail());
+                            createCardNotify.put("description", "New card created");
+                            createCardNotify.put("timestamp", commandInput.getTimestamp());
+                            user.getTransactions().add(createCardNotify);
+                            account.getAccountTransaction().add(createCardNotify);
+                        }
                         return;
                     }
 
