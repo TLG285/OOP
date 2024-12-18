@@ -9,8 +9,21 @@ import org.poo.fileio.CommandInput;
 
 import java.util.ArrayList;
 
-public class CheckStatus {
-    public static ObjectNode checkCardStatus(ArrayList<User> users, CommandInput input) {
+public final class CheckStatus {
+    private CheckStatus() {
+        throw new UnsupportedOperationException("Utility class");
+    }
+    /**
+     * Checks the status of a card based on its card number and
+     * provides a description of the status.
+     *
+     * @param users The list of all users in the system.
+     * @param input The command input containing the card number and timestamp.
+     * @return An ObjectNode containing the card's status description
+     * or {@code null} if the card is not found.
+     */
+    public static ObjectNode checkCardStatus(final ArrayList<User> users,
+                                             final CommandInput input ) {
         ObjectNode status = new ObjectMapper().createObjectNode();
         for (User user : users) {
             for (Account account : user.getAccounts()) {
@@ -18,16 +31,19 @@ public class CheckStatus {
                     if (card.getCardNumber().equals(input.getCardNumber())) {
                         if (card.isFrozen()) {
                             status.put("timestamp", input.getTimestamp());
-                            status.put("description", "The card is frozen");
+                            status.put("description",
+                                    "The card is frozen");
                             return status;
                         }
                         if (account.checkWarning()) {
                             status.put("timestamp", input.getTimestamp());
-                            status.put("description", "You have reached the minimum amount of funds, the card will be frozen");
+                            status.put("description",
+                                    "You have reached the minimum amount of "
+                                            + "funds, the card will be frozen");
                             user.getTransactions().add(status);
                             return status;
                         }
-                        if(card.getStatus().equals("active")){
+                        if (card.getStatus().equals("active")) {
                             status.put("timestamp", input.getTimestamp());
                             status.put("description", "The card is online");
                             return status;

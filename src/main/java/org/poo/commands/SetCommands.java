@@ -1,11 +1,15 @@
 package org.poo.commands;
 
-import org.poo.bank.Account;
 import org.poo.bank.Card;
-import org.poo.fileio.CommandInput;
 
-public class SetCommands {
-    public static void setCardStatus(Card card, String status) {
+public final class SetCommands {
+    private SetCommands() {
+        throw new IllegalStateException("Utility class");
+    }
+    /**
+     * @param status sets status for a specified card
+     */
+    public static void setCardStatus(final Card card, final String status) {
         card.setStatus(status);
     }
 

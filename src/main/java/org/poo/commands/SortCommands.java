@@ -6,17 +6,20 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import java.util.Comparator;
 import java.util.stream.StreamSupport;
 
-public class SortCommands {
-    public static ArrayNode sortCommerciants(ArrayNode commerciants) {
-        // Create an ObjectMapper instance
+public final class SortCommands {
+    private SortCommands() {
+        throw new IllegalStateException("Utility class");
+    }
+
+    /**
+     * @return sorts an arraynode by the commerciants field alphabetically
+     */
+    public static ArrayNode sortCommerciants(final ArrayNode commerciants) {
         ObjectMapper objectMapper = new ObjectMapper();
-
-        // Create a new ArrayNode to hold the sorted result
         ArrayNode sortedCommerciants = objectMapper.createArrayNode();
-
-        // Sort the ArrayNode by the "commerciant" field
         StreamSupport.stream(commerciants.spliterator(), false)
-                .sorted(Comparator.comparing(node -> node.get("commerciant").asText()))
+                .sorted(Comparator.comparing(node
+                        -> node.get("commerciant").asText()))
                 .forEach(sortedCommerciants::add);
 
         return sortedCommerciants;

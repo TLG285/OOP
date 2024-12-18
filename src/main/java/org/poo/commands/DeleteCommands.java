@@ -7,19 +7,20 @@ import org.poo.bank.Account;
 import org.poo.bank.Card;
 import org.poo.entities.User;
 
-import java.util.ArrayList;
-
-public class DeleteCommands {
+public final class DeleteCommands {
+    private DeleteCommands() {
+        throw new UnsupportedOperationException("Utility Class");
+    }
     /**
-     * @param user
-     * @param IBAN deletes the account with IBAN given from user Accounts
+     * @param iban deletes the account with iban given from user Accounts
      */
-    public static void deleteAccountByIBAN(User user, String IBAN, ArrayNode output, int timestamp) {
+    public static void deleteAccountByIBAN(final User user, final String iban,
+                                           final ArrayNode output, final int timestamp) {
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode deleteAccount = mapper.createObjectNode();
         for (int i = 0; i < user.getAccounts().size(); i++) {
             Account account = user.getAccounts().get(i);
-            if (account.getIBAN().equals(IBAN)) {
+            if (account.getIBAN().equals(iban)) {
                 deleteAccount.put("command", "deleteAccount");
                 ObjectNode deleteContent = mapper.createObjectNode();
                 if (account.getBalance() == 0) {
@@ -29,11 +30,15 @@ public class DeleteCommands {
                     deleteContent.put("timestamp", timestamp);
                 } else {
                     ObjectNode transactionAdd = mapper.createObjectNode();
-                    transactionAdd.put("description", "Account couldn't be deleted - there are funds remaining");
+                    transactionAdd.put("description",
+                        "Account couldn't be deleted -"
+                              + " there are funds remaining");
                     transactionAdd.put("timestamp", timestamp);
                     account.getAccountTransaction().add(transactionAdd);
                     user.getTransactions().add(transactionAdd);
-                    deleteContent.put("error", "Account couldn't be deleted - see org.poo.transactions for details");
+                    deleteContent.put("error",
+                            "Account couldn't be deleted - "
+                                    + "see org.poo.transactions for details");
                     deleteContent.put("timestamp", timestamp);
                 }
 
@@ -46,12 +51,13 @@ public class DeleteCommands {
     }
 
     /**
-     * @param user
-     * @param cardNumber this method gets the user, the cardNumber and iterates trough accounts, deleting the card
-     *                   with the specified cardNumber
-     *                   returns true if the card was succesfully deleted and false if it failed
+     * @param cardNumber this method gets the user,
+     * the cardNumber and iterates trough accounts, deleting the card
+     * with the specified cardNumber
+     * returns true if the card was succesfully deleted and false if it failed
      */
-    public static void deleteCardByCardNumber(User user, String cardNumber, Integer timestamp) {
+    public static void deleteCardByCardNumber(final User user, final String cardNumber,
+                                              final Integer timestamp) {
         for (Account account : user.getAccounts()) {
             for (Card card : account.getCards()) {
                 if (card.getCardNumber().equals(cardNumber)) {

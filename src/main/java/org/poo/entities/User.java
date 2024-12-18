@@ -2,7 +2,6 @@ package org.poo.entities;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.Getter;
 import lombok.Setter;
 import org.poo.bank.Account;
@@ -13,13 +12,13 @@ import java.util.ArrayList;
 @Setter
 @Getter
 public class User {
-    String firstName;
-    String lastName;
-    String email;
-    ArrayList<Account> accounts;
-    ArrayNode transactions;
+    private String firstName;
+    private String lastName;
+    private String email;
+    private ArrayList<Account> accounts;
+    private ArrayNode transactions;
 
-    public User(UserInput userInput) {
+    public User(final UserInput userInput) {
         this.firstName = userInput.getFirstName();
         this.lastName = userInput.getLastName();
         this.email = userInput.getEmail();
@@ -31,7 +30,12 @@ public class User {
     public User() {
     }
 
-    public void addAccount(Account account) {
+    /**
+     *
+     * @param account
+     * adds account to accounts
+     */
+    public void addAccount(final Account account) {
         this.accounts.add(account);
     }
 

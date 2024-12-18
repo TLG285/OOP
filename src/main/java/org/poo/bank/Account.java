@@ -2,7 +2,6 @@ package org.poo.bank;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.Getter;
 import lombok.Setter;
 import org.poo.utils.Utils;
@@ -12,50 +11,82 @@ import java.util.ArrayList;
 @Getter
 @Setter
 public class Account {
-    String alias;
-    String IBAN;
-    double balance;
-    String currency;
-    String type;
-    Double interestRate;
-    ArrayList<Card> cards;
-    int timestamp;
-    double minBalance;
-    ArrayNode accountTransaction;
+    private String alias;
+    private String IBAN;
+    private double balance;
+    private String currency;
+    private String type;
+    private Double interestRate;
+    private ArrayList<Card> cards;
+    private int timestamp;
+    private double minBalance;
+    private ArrayNode accountTransaction;
+
 
     public Account() {
     }
 
-    public Account(String currency, String type, int timestamp) {
+    /**
+     * Constructor to create a new Account with specified currency, type, and timestamp.
+     * The IBAN is auto-generated, and default values are assigned to other fields.
+     *
+     * @param currency  The currency of the account.
+     * @param type      The type of the account (e.g., savings, checking).
+     * @param timestamp The creation timestamp of the account.
+     */
+    public Account(final String currency, final String type, final int timestamp) {
         this.IBAN = Utils.generateIBAN();
         this.currency = currency;
         this.type = type;
-        this.cards = new ArrayList<Card>();
+        this.cards = new ArrayList<>();
         this.timestamp = timestamp;
         this.alias = "nu_e_setat";
-        minBalance = 0.0;
-        interestRate = 0.0;
-        accountTransaction = new ObjectMapper().createArrayNode();
+        this.minBalance = 0.0;
+        this.interestRate = 0.0;
+        this.accountTransaction = new ObjectMapper().createArrayNode();
     }
 
-    public void addCard(Card card) {
+    /**
+     * Adds a card to the list of cards associated with the account.
+     *
+     * @param card The card to be added.
+     */
+    public void addCard(final Card card) {
         this.cards.add(card);
     }
 
-    public void addOneTimeCard(OneTimeCard card) {
+    /**
+     * Adds a one-time card to the list of cards associated with the account.
+     *
+     * @param card The one-time card to be added.
+     */
+    public void addOneTimeCard(final OneTimeCard card) {
         this.cards.add(card);
-
     }
 
+    /**
+     * Checks if the account balance is close to the minimum balance threshold.
+     * A warning is triggered if the difference is less than or equal to 30.
+     * @return True if a warning condition exists, false otherwise.
+     */
     public boolean checkWarning() {
         return this.balance - this.minBalance <= 30;
     }
 
-    public void addFunds(double funds) {
+    /**
+     * Adds funds to the account balance.
+     *
+     * @param funds The amount of funds to be added.
+     */
+    public void addFunds(final double funds) {
         this.balance += funds;
     }
 
-    public void removeFunds(double funds) {
+    /**
+     * Removes funds from the account balance.
+     * @param funds The amount of funds to be removed.
+     */
+    public void removeFunds(final double funds) {
         this.balance -= funds;
     }
 }

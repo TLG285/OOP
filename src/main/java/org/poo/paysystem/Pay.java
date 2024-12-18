@@ -6,21 +6,35 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Account;
 import org.poo.bank.Card;
 import org.poo.bank.OneTimeCard;
-import org.poo.commands.CheckStatus;
 import org.poo.commands.ExchangeRate;
-import org.poo.commands.SetCommands;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
 
 import java.util.ArrayList;
 
-public class Pay {
-    public static void payOnline(User user, CommandInput commandInput, ArrayNode output, ExchangeRate exchangeRates) {
+public final class Pay {
+    private Pay() {
+        throw new UnsupportedOperationException("Utility class");
+    }
+    /**
+     * Processes an online payment request by validating the user's card, converting currency,
+     * and performing necessary balance checks. Handles insufficient funds, frozen cards,
+     * and special actions for one-time cards (e.g., replacement after use).
+     *
+     * @param user            the user initiating the payment.
+     * @param commandInput    the payment details including card number, amount, and currency.
+     * @param output          the ArrayNode to store payment responses or errors.
+     * @param exchangeRates   the exchange rate handler for currency conversion.
+     */
+    public static void payOnline(final User user, final CommandInput commandInput,
+                        final ArrayNode output, final ExchangeRate exchangeRates) {
+
         ArrayList<Account> accounts = user.getAccounts();
         for (Account account : accounts) {
             for (Card card : account.getCards()) {
                 if (card.getCardNumber().equals(commandInput.getCardNumber())) {
-                    double rate = exchangeRates.findExchangeRate(commandInput.getCurrency(), account.getCurrency());
+                    double rate = exchangeRates.findExchangeRate(commandInput.getCurrency(),
+                                    account.getCurrency());
                     double exchangedAmount = commandInput.getAmount() * rate;
                     if (account.getBalance() - exchangedAmount < 0) {
                         ObjectNode response = new ObjectMapper().createObjectNode();
@@ -28,7 +42,8 @@ public class Pay {
                         response.put("description", "Insufficient funds");
                         user.getTransactions().add(response);
                     }
-                    if (account.getBalance() - exchangedAmount >= account.getMinBalance() && !card.isFrozen()) {
+                    if (account.getBalance() - exchangedAmount
+                            >= account.getMinBalance() && !card.isFrozen()) {
                         account.removeFunds(exchangedAmount);
                         ObjectNode response = new ObjectMapper().createObjectNode();
                         response.put("timestamp", commandInput.getTimestamp());

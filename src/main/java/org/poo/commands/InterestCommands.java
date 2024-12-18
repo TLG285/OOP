@@ -9,10 +9,25 @@ import org.poo.find.FindCommands;
 
 import java.util.ArrayList;
 
-public class InterestCommands {
-    public static ObjectNode changeInterestRate(CommandInput command, ArrayList<User> users) {
-        User user = FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
-        Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
+public final class InterestCommands {
+    private InterestCommands() {
+        throw new UnsupportedOperationException("Utility Class");
+    }
+    /**
+     * Changes the interest rate of a savings account.
+     * If the account is not a savings account, an error message is returned.
+     *
+     * @param command the command containing account and interest rate information
+     * @param users the list of users to find the account
+     * @return a report containing the result of the operation or null
+     */
+
+    public static ObjectNode changeInterestRate(final CommandInput command,
+                                                 final ArrayList<User> users) {
+        User user =
+            FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
+        Account account =
+            FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
         ObjectNode report = new ObjectMapper().createObjectNode();
         if (account == null) {
             return null;
@@ -29,16 +44,28 @@ public class InterestCommands {
         System.out.println("se poate schimba interest rate");
         account.setInterestRate(command.getInterestRate());
         ObjectNode interestOutput = new ObjectMapper().createObjectNode();
-        interestOutput.put("description", CreateCommands.createStringInterestChange(command.getInterestRate()));
+        interestOutput.put("description",
+            CreateCommands.createStringInterestChange(command.getInterestRate()));
         interestOutput.put("timestamp", command.getTimestamp());
         user.getTransactions().add(interestOutput);
         account.getAccountTransaction().add(interestOutput);
         return null;
     }
 
-    public static ObjectNode addInterest(CommandInput command, ArrayList<User> users) {
-        User user = FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
-        Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
+    /**
+     * Adds interest to the balance of a savings account based on its interest rate.
+     * If the account is not a savings account, an error message is returned.
+     *
+     * @param command the command containing account and interest rate information
+     * @param users the list of users to find the account
+     * @return a report containing the result of the operation
+     */
+
+    public static ObjectNode addInterest(final CommandInput command, final ArrayList<User> users) {
+        User user =
+            FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
+        Account account =
+            FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
         ObjectNode report = new ObjectMapper().createObjectNode();
         if (account == null) {
             System.out.println("nu exista cont pt interestRate");

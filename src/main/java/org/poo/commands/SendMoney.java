@@ -1,17 +1,28 @@
 package org.poo.commands;
 
-import com.fasterxml.jackson.core.ObjectCodec;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Account;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
-
 import java.util.*;
 
-public class SendMoney {
-    public static void sendMoney(ArrayList<User> users, CommandInput input, ExchangeRate exchangeRates) {
+public final class SendMoney {
+    private SendMoney() {
+        throw new UnsupportedOperationException("Utility Class");
+    }
+    /**
+     * Transfers money between two accounts, converting the amount based on exchange rates.
+     * Records transactions for both the sender and receiver.
+     *
+     * @param users the list of users with accounts to search through
+     * @param input the details of the money transfer
+     * @param exchangeRates the service used to find exchange rates for currency conversion
+     */
+
+    public static void sendMoney(final ArrayList<User> users, final CommandInput input,
+                                                 final ExchangeRate exchangeRates) {
         Account account = new Account();
         Account receiver = new Account();
         String accountIBAN = input.getAccount();
@@ -24,7 +35,8 @@ public class SendMoney {
                     currentUser = user;
                     account = ac;
                 }
-                if (ac.getIBAN().equals(receiverIBAN) || ac.getAlias().equals(receiverIBAN)) {
+                if (ac.getIBAN().equals(receiverIBAN)
+                        || ac.getAlias().equals(receiverIBAN)) {
                     receiverUser = user;
                     receiver = ac;
                 }
@@ -36,7 +48,8 @@ public class SendMoney {
         if (account.getCurrency() == null || receiver.getCurrency() == null) {
             return;
         }
-        double conversionRate = exchangeRates.findExchangeRate(account.getCurrency(), receiver.getCurrency());
+        double conversionRate =
+                exchangeRates.findExchangeRate(account.getCurrency(), receiver.getCurrency());
         double conversionAmount = input.getAmount() * conversionRate;
 
         //trebuie sa verific daca se poate trimite suma de bani
@@ -47,7 +60,8 @@ public class SendMoney {
             account.removeFunds(input.getAmount());
             receiver.addFunds(conversionAmount);
             if (account.getIBAN().equals(accountIBAN)) {
-                sendInfo.put("amount", CreateCommands.createStringAmount(input.getAmount(), account.getCurrency()));
+                sendInfo.put("amount",
+                    CreateCommands.createStringAmount(input.getAmount(), account.getCurrency()));
                 sendInfo.put("description", input.getDescription());
                 sendInfo.put("receiverIBAN", input.getReceiver());
                 sendInfo.put("senderIBAN", input.getAccount());
@@ -57,7 +71,8 @@ public class SendMoney {
                 account.getAccountTransaction().add(sendInfo);
             }
             if (receiver.getIBAN().equals(receiverIBAN)) {
-                receiveInfo.put("amount", CreateCommands.createStringAmount(conversionAmount, receiver.getCurrency()));
+                receiveInfo.put("amount",
+                    CreateCommands.createStringAmount(conversionAmount, receiver.getCurrency()));
                 receiveInfo.put("description", input.getDescription());
                 receiveInfo.put("receiverIBAN", input.getReceiver());
                 receiveInfo.put("senderIBAN", input.getAccount());
@@ -75,7 +90,19 @@ public class SendMoney {
         }
     }
 
-    public static ObjectNode spiltPayment(ArrayList<User> users, CommandInput input, ExchangeRate exchangeRates) {
+    /**
+     * Processes a split payment across multiple accounts,
+     * verifying if each account has enough balance.
+     * If any account does not have sufficient funds,
+     * it records an error for the split payment.
+     *
+     * @param users         the list of users with accounts to process the payment
+     * @param input         the details of the split payment, including amount and involved accounts
+     * @param exchangeRates the service used to convert the currency of the payment
+     */
+
+    public static void spiltPayment(final ArrayList<User> users, final CommandInput input,
+                                    final ExchangeRate exchangeRates) {
         double forEachAmount = input.getAmount() / input.getAccounts().size();
         List<String> accountsIBAN = input.getAccounts();
         List<String> sortedAccountsIBAN = new ArrayList<>(accountsIBAN);
@@ -98,7 +125,8 @@ public class SendMoney {
             Account account = accountsMap.get(accountIBAN);
             User user = usersMap.get(accountIBAN);
             double forEachExchanged = 0;
-            double rate = exchangeRates.findExchangeRate(input.getCurrency(), account.getCurrency());
+            double rate = exchangeRates.findExchangeRate(input.getCurrency(),
+                    account.getCurrency());
             forEachExchanged = forEachAmount * rate;
             if (account.getBalance() < forEachExchanged) {
 
@@ -106,8 +134,11 @@ public class SendMoney {
                 ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
                 splitPaymentDetails.put("amount", forEachAmount);
                 splitPaymentDetails.put("currency", input.getCurrency());
-                splitPaymentDetails.put("description", CreateCommands.createStringSplitPaymentDescription(input.getAmount(), input.getCurrency()));
-                splitPaymentDetails.put("error", CreateCommands.createStringSplitPaymentError(accountIBAN));
+                splitPaymentDetails.put("description",
+                    CreateCommands.createStringSplitPaymentDescription(input.getAmount(),
+                        input.getCurrency()));
+                splitPaymentDetails.put("error",
+                        CreateCommands.createStringSplitPaymentError(accountIBAN));
                 ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
                 for (String addAccountIBAN : accountsIBAN) {
                     involvedAccounts.add(addAccountIBAN);
@@ -116,20 +147,23 @@ public class SendMoney {
                 splitPaymentDetails.put("timestamp", input.getTimestamp());
                 addSplitPaymentDetails(accountsMap, usersMap, accountsIBAN, splitPaymentDetails);
                 System.out.println("splitPayment nu poate avea loc \n" + input.getTimestamp());
-                return null;
+                return;
             }
         }
         for (String accountIBAN : sortedAccountsIBAN) {
             Account account = accountsMap.get(accountIBAN);
             User user = usersMap.get(accountIBAN);
             double forEachExchanged = 0;
-            double rate = exchangeRates.findExchangeRate(input.getCurrency(), account.getCurrency());
+            double rate = exchangeRates.findExchangeRate(input.getCurrency(),
+                    account.getCurrency());
             forEachExchanged = forEachAmount * rate;
-            account.setBalance(account.getBalance() - forEachExchanged);
+
+            account.removeFunds(forEachExchanged);
             ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
             splitPaymentDetails.put("amount", forEachAmount);
             splitPaymentDetails.put("currency", input.getCurrency());
-            splitPaymentDetails.put("description", CreateCommands.createStringSplit(input.getAmount(), input.getCurrency()));
+            splitPaymentDetails.put("description",
+                    CreateCommands.createStringSplit(input.getAmount(), input.getCurrency()));
             ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
             for (String accountInput : input.getAccounts()) {
                 involvedAccounts.add(accountInput);
@@ -139,18 +173,15 @@ public class SendMoney {
             user.getTransactions().add(splitPaymentDetails);
             account.getAccountTransaction().add(splitPaymentDetails);
         }
-        return null;
     }
 
     /**
-     * @param accounts
-     * @param users
-     * @param accountsIBAN
-     * @param splitPaymentDetails this method adds the split payment details into account transactions and into users transactions
+     * @param splitPaymentDetails this method adds the split
+     *payment details into account transactions and into users transactions
      */
-    public static void addSplitPaymentDetails
-    (TreeMap<String, Account> accounts, TreeMap<String, User> users, List<String> accountsIBAN, ObjectNode
-            splitPaymentDetails) {
+    public static void addSplitPaymentDetails(final TreeMap<String, Account> accounts,
+                        final TreeMap<String, User> users, final List<String> accountsIBAN,
+                                               final ObjectNode splitPaymentDetails) {
         for (String accountIBAN : accountsIBAN) {
             Account account = accounts.get(accountIBAN);
             User user = users.get(accountIBAN);

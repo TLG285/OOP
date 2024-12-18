@@ -11,11 +11,27 @@ import org.poo.find.FindCommands;
 
 import java.util.ArrayList;
 
-public class CreateCommands {
-    public static ObjectNode createCard(CommandInput command, ArrayList<User> users) {
+public final class CreateCommands {
+    private CreateCommands() {
+        throw new UnsupportedOperationException("Utility class");
+    }
+
+    /**
+     * Creates a new card for the specified user and account.
+     *
+     * @param command The command input containing user email and account
+     *                information.
+     * @param users   The list of all users.
+     * @return An ObjectNode containing details of the newly created card or
+     * {@code null} if the user or account is not found.
+     */
+    public static ObjectNode createCard(final CommandInput command,
+                                        final ArrayList<User> users) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         if (user != null) {
-            Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
+            Account account =
+                    FindCommands.findAccountByIBANAndUser(command.getAccount(),
+                            user.getAccounts());
             Card newCard = new Card();
             account.addCard(newCard);
             SetCommands.setCardStatus(newCard, "active");
@@ -32,9 +48,18 @@ public class CreateCommands {
         return null;
     }
 
-    public static void createOneTimeCard(CommandInput command, ArrayList<User> users) {
+    /**
+     * Creates a new one-time card for the specified user and account.
+     *
+     * @param command The command input containing user email and account information.
+     * @param users   The list of all users.
+     */
+    public static void createOneTimeCard(final CommandInput command,
+                                         final ArrayList<User> users) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
-        Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
+        Account account =
+                FindCommands.findAccountByIBANAndUser(command.getAccount(),
+                        user.getAccounts());
         OneTimeCard newOneTimeCard = new OneTimeCard();
         if (account != null) {
             account.addOneTimeCard(newOneTimeCard);
@@ -50,23 +75,59 @@ public class CreateCommands {
         }
     }
 
-    public static String createStringAmount(Double amount, String unit) {
+    /**
+     * Creates a string representation of an amount with its currency unit.
+     *
+     * @param amount The amount to format.
+     * @param unit   The currency unit.
+     * @return A formatted string representation of the amount.
+     */
+    public static String createStringAmount(final Double amount,
+                                            final String unit) {
         return amount + " " + unit;
     }
 
-    public static String createStringSplit(Double amount, String unit) {
+    /**
+     * Creates a string representation for a split payment description.
+     *
+     * @param amount The amount of the split payment.
+     * @param unit   The currency unit.
+     * @return A formatted string indicating the split payment.
+     */
+    public static String createStringSplit(final Double amount,
+                                           final String unit) {
         return "Split payment of " + amount + "0 " + unit;
     }
 
-    public static String createStringSplitPaymentError(String IBAN) {
-        return "Account " + IBAN + " has insufficient funds for a split payment.";
+    /**
+     * Creates an error message for insufficient funds during a split payment.
+     *
+     * @param iban The iban of the account.
+     * @return A formatted string describing the error.
+     */
+    public static String createStringSplitPaymentError(final String iban) {
+        return "Account " + iban + " has insufficient funds for a split payment.";
     }
 
-    public static String createStringSplitPaymentDescription(double amount, String currency) {
+    /**
+     * Creates a description string for a successful split payment.
+     *
+     * @param amount   The amount of the split payment.
+     * @param currency The currency unit.
+     * @return A formatted string indicating the split payment details.
+     */
+    public static String createStringSplitPaymentDescription(final double amount,
+                                                             final String currency) {
         return "Split payment of " + amount + "0 " + currency;
     }
 
-    public static String createStringInterestChange(double amount) {
+    /**
+     * Creates a description string for a change in the interest rate.
+     *
+     * @param amount The new interest rate.
+     * @return A formatted string describing the interest rate change.
+     */
+    public static String createStringInterestChange(final double amount) {
         return "Interest rate of the account changed to " + amount;
     }
 }

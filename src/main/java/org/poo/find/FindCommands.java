@@ -5,8 +5,18 @@ import org.poo.entities.User;
 
 import java.util.ArrayList;
 
-public class FindCommands {
-    public static User findUserByEmail(String email, ArrayList<User> users) {
+public final class FindCommands {
+    private FindCommands() {
+        throw new UnsupportedOperationException("Utility class");
+    }
+    /**
+     * Finds a user by their email.
+     *
+     * @param email the email of the user to find
+     * @param users the list of users to search in
+     * @return the user with the specified email, or null if not found
+     */
+    public static User findUserByEmail(final String email, final ArrayList<User> users) {
         for (User user : users) {
             if (user.getEmail().equals(email)) {
                 return user;
@@ -15,19 +25,37 @@ public class FindCommands {
         return null;
     }
 
-    public static Account findAccountByIBANAndUser(String IBAN, ArrayList<Account> accounts) {
+    /**
+     * Finds an account by its iban.
+     *
+     * @param iban     the iban of the account to find
+     * @param accounts the list of accounts to search in
+     * @return the account with the specified iban, or null if not found
+     */
+
+    public static Account findAccountByIBANAndUser(final String iban,
+                                                    final ArrayList<Account> accounts) {
         for (Account account : accounts) {
-            if (account.getIBAN().equals(IBAN)) {
+            if (account.getIBAN().equals(iban)) {
                 return account;
             }
         }
         return null;
     }
 
-    public static User findUserByIBANAndUsers(String IBAN, ArrayList<User> users) {
+    /**
+     * Finds a user by their account iban.
+     *
+     * @param iban  the iban of the account to search for
+     * @param users the list of users to search through
+     * @return the user associated with the specified iban, or null if not found
+     */
+
+    public static User findUserByIBANAndUsers(final String iban,
+                                              final ArrayList<User> users) {
         for (User user : users) {
             for (Account account : user.getAccounts()) {
-                if (account.getIBAN().equals(IBAN)) {
+                if (account.getIBAN().equals(iban)) {
                     return user;
                 }
             }
@@ -35,7 +63,16 @@ public class FindCommands {
         return null;
     }
 
-    public static Account findAccountByAccountNumber(String accountNumber, ArrayList<User> users) {
+    /**
+     * Finds an account by its account number (IBAN).
+     *
+     * @param accountNumber the account number (IBAN) to search for
+     * @param users         the list of users to search through
+     * @return the account with the specified account number, or null if not found
+     */
+
+    public static Account findAccountByAccountNumber(final String accountNumber,
+                                                     final ArrayList<User> users) {
         for (User user : users) {
             for (Account account : user.getAccounts()) {
                 if (account.getIBAN().equals(accountNumber)) {

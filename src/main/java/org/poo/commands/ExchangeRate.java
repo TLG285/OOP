@@ -16,14 +16,16 @@ public class ExchangeRate {
     private Map<String, Map<String, Double>> adjacencyList;
 
     public ExchangeRate() {
-        this.adjacencyList = new HashMap<String, Map<String, Double>>();
+        this.adjacencyList =
+                new HashMap<String, Map<String, Double>>();
     }
 
-    public ExchangeRate(ExchangeInput[] input) {
-        this(); // Calls the default constructor to initialize adjacencyList
+    public ExchangeRate(final ExchangeInput[] input) {
+        this();
         for (int i = 0; i < input.length; i++) {
             addEdge(input[i].getFrom(), input[i].getTo(), input[i].getRate());
-            addEdge(input[i].getTo(), input[i].getFrom(), 1 / input[i].getRate());
+            addEdge(input[i].getTo(), input[i].getFrom(),
+                    1 / input[i].getRate());
         }
     }
 
@@ -32,27 +34,20 @@ public class ExchangeRate {
      * @param dest
      * @param rate metoda ce adauga o legatura dubla cu costul aferent conversiei
      */
-    public void addEdge(String src, String dest, double rate) {
+    public void addEdge(final String src, final String dest, final double rate) {
         adjacencyList.putIfAbsent(src, new HashMap<>());
         adjacencyList.get(src).put(dest, rate);
     }
 
-    public Double GetCost(String src, String dest) {
-        if (adjacencyList.containsKey(src) && adjacencyList.containsKey(dest)) {
-            System.out.println();
-            return adjacencyList.get(src).get(dest);
-        } else {
-            return null;
-        }
-    }
-
     /**
-     * @param src
-     * @param dest
-     * @return
-     * metoda ce intorace rata de conversie dintre doua tipuri de currency
+     * Finds the best exchange rate from one currency to another
+     * using a shortest-path algorithm (Dijkstra's algorithm).
+     *
+     * @param src  The source currency.
+     * @param dest The destination currency.
+     * @return The best exchange rate between the two currencies, or null if no path exists.
      */
-    public Double findExchangeRate(String src, String dest) {
+    public Double findExchangeRate(final String src, final String dest) {
         if (src.equals(dest)) {
             return 1.0;
         }
@@ -64,7 +59,8 @@ public class ExchangeRate {
             distances.put(node, Double.MAX_VALUE);
         }
         distances.put(src, 1.0);
-        PriorityQueue<String> queue = new PriorityQueue<>(Comparator.comparingDouble(distances::get));
+        PriorityQueue<String> queue =
+            new PriorityQueue<>(Comparator.comparingDouble(distances::get));
         queue.add(src);
         while (!queue.isEmpty()) {
             String current = queue.poll();

@@ -4,135 +4,91 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Account;
-import org.poo.bank.Card;
-import org.poo.bank.OneTimeCard;
 import org.poo.entities.User;
-import org.poo.fileio.*;
+import org.poo.fileio.CommandInput;
+import org.poo.fileio.ObjectInput;
 import org.poo.find.FindCommands;
 import org.poo.paysystem.Pay;
 import org.poo.report.Report;
 
-import java.sql.Array;
 import java.util.ArrayList;
 
-public class ExecuteCommands {
-    public static void execute(ObjectInput inputData, ArrayNode output) {
-        //luam user input-ul si il salvam in noile clase creeate
-        ArrayList<User> users = ExecuteCommands.getUsersFromInput(inputData);
-        //luam exchange input-ul si il salvam in graful de costuri
+public final class ExecuteCommands {
+    private ExecuteCommands() {
+        throw new UnsupportedOperationException("Utility Class");
+    }
+
+    /**
+     * Processes a series of commands on users and accounts, adding results to the output.
+     *
+     * @param inputData Input data containing users, exchange rates, and commands.
+     * @param output Collection where the results of command execution are added.
+     */
+    public static void execute(final ObjectInput inputData, final ArrayNode output) {
+        ArrayList<User> users = getUsersFromInput(inputData);
         ExchangeRate exchangeRates = new ExchangeRate(inputData.getExchangeRates());
-
         CommandInput[] commands = inputData.getCommands();
-        //aici se afla input-ul comerciantului
-        CommerciantInput[] commerciants = inputData.getCommerciants();
-        for (int i = 0; i < commands.length; i++) {
-            if (commands[i].getTimestamp() == 375) {
-                System.out.println("stop");
 
+        for (CommandInput command : commands) {
+            if (command.getTimestamp() == 375) {
+                System.out.println("stop");
             }
-            System.out.println(commands[i].getTimestamp()+ "\n");
-            switch (commands[i].getCommand()) {
+
+            System.out.println(command.getTimestamp() + "\n");
+            switch (command.getCommand()) {
                 case "printUsers":
-                    DebugCommands.printUsers(users, output, commands[i]);
+                    handlePrintUsers(users, output, command);
                     break;
                 case "printTransactions":
-                    //iteram prin useri sa-l gasim pe cel cu adresa de email corespunzatoare
-                    ObjectMapper mapper = new ObjectMapper();
-                    ObjectNode transactions = mapper.createObjectNode();
-                    for (User user : users) {
-                        if (user.getEmail().equals(commands[i].getEmail())) {
-                            transactions.put("command", commands[i].getCommand());
-                            transactions.put("output", user.getTransactions().deepCopy());
-                            transactions.put("timestamp", commands[i].getTimestamp());
-                            output.add(transactions);
-                            break;
-                        }
-                    }
-
+                    handlePrintTransactions(users, output, command);
                     break;
                 case "addAccount":
-
-                    User user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
-                    if (user != null) {
-                        Account newAccount = new Account(commands[i].getCurrency(), commands[i].getAccountType(), commands[i].getTimestamp());
-                        user.addAccount(newAccount);
-                    }
-                    ObjectNode transactionMapper = new ObjectMapper().createObjectNode();
-                    transactionMapper.put("description", "New account created");
-                    transactionMapper.put("timestamp", commands[i].getTimestamp());
-                    user.getTransactions().add(transactionMapper);
-                    user.getAccounts().getLast().getAccountTransaction().add(transactionMapper);
+                    handleAddAccount(users, command);
                     break;
                 case "createCard":
-                    CreateCommands.createCard(commands[i], users);
+                    CreateCommands.createCard(command, users);
                     break;
                 case "addFunds":
-                    AddCommands.Funds(commands[i], users);
+                    AddCommands.funds(command, users);
                     break;
                 case "deleteAccount":
-                    user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
-                    DeleteCommands.deleteAccountByIBAN(user, commands[i].getAccount(), output, commands[i].getTimestamp());
+                    handleDeleteAccount(users, command, output);
                     break;
                 case "createOneTimeCard":
-
-                    CreateCommands.createOneTimeCard(commands[i], users);
+                    CreateCommands.createOneTimeCard(command, users);
                     break;
                 case "deleteCard":
-                    user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
-                    assert user != null;
-                    DeleteCommands.deleteCardByCardNumber(user, commands[i].getCardNumber(), commands[i].getTimestamp());
+                    handleDeleteCard(users, command);
                     break;
                 case "payOnline":
-                    user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
-                    assert user != null;
-                    Pay.payOnline(user, commands[i], output, exchangeRates);
-
+                    handlePayOnline(users, command, output, exchangeRates);
                     break;
                 case "sendMoney":
-                    SendMoney.sendMoney(users, commands[i], exchangeRates);
+                    SendMoney.sendMoney(users, command, exchangeRates);
                     break;
                 case "setAlias":
-                    user = FindCommands.findUserByEmail(commands[i].getEmail(), users);
-                    assert user != null;
-                    Account account = FindCommands.findAccountByIBANAndUser(commands[i].getAccount(), user.getAccounts());
-                    account.setAlias(commands[i].getAlias());
+                    handleSetAlias(users, command);
                     break;
                 case "checkCardStatus":
-                    //daca ala de mai jos returneaza null, cardul nu exista
-                    if (CheckStatus.checkCardStatus(users, commands[i]) == null) {
-                        ObjectNode cardStatus = new ObjectMapper().createObjectNode();
-                        cardStatus.put("command", "checkCardStatus");
-                        ObjectNode outputStatus = new ObjectMapper().createObjectNode();
-                        outputStatus.put("description", "Card not found");
-                        outputStatus.put("timestamp", commands[i].getTimestamp());
-                        cardStatus.put("output", outputStatus);
-                        cardStatus.put("timestamp", commands[i].getTimestamp());
-                        output.add(cardStatus);
-                    }
+                    handleCheckCardStatus(users, command, output);
                     break;
                 case "setMinimumBalance":
-                    account = FindCommands.findAccountByAccountNumber(commands[i].getAccount(), users);
-                    assert account != null;
-                    account.setMinBalance(commands[i].getAmount());
+                    handleSetMinimumBalance(users, command);
                     break;
                 case "splitPayment":
-                    SendMoney.spiltPayment(users, commands[i], exchangeRates);
+                    SendMoney.spiltPayment(users, command, exchangeRates);
                     break;
                 case "report":
-                    output.add(executeReport(commands[i], users));
+                    output.add(executeReport(command, users));
                     break;
                 case "spendingsReport":
-                    output.add(executeSpendingsReport(commands[i], users));
+                    output.add(executeSpendingsReport(command, users));
                     break;
                 case "changeInterestRate":
-                    ObjectNode changeInterestRateOutput = InterestCommands.changeInterestRate(commands[i], users);
-                    if (changeInterestRateOutput != null) {
-                        output.add(InterestCommands.changeInterestRate(commands[i], users));
-
-                    }
+                    handleChangeInterestRate(command, users, output);
                     break;
                 case "addInterest":
-                    output.add(InterestCommands.addInterest(commands[i], users));
+                    output.add(InterestCommands.addInterest(command, users));
                     break;
                 default:
                     break;
@@ -140,9 +96,115 @@ public class ExecuteCommands {
         }
     }
 
-    public static ObjectNode executeReport(CommandInput command, ArrayList<User> users) {
+    private static void handlePrintUsers(final ArrayList<User> users,
+                                final ArrayNode output, final CommandInput command) {
+        DebugCommands.printUsers(users, output, command);
+    }
+
+    private static void handlePrintTransactions(final ArrayList<User> users,
+                                final ArrayNode output, final CommandInput command) {
+        ObjectMapper mapper = new ObjectMapper();
+        ObjectNode transactions = mapper.createObjectNode();
+
+        for (User user : users) {
+            if (user.getEmail().equals(command.getEmail())) {
+                transactions.put("command", command.getCommand());
+                transactions.put("output", user.getTransactions().deepCopy());
+                transactions.put("timestamp", command.getTimestamp());
+                output.add(transactions);
+                break;
+            }
+        }
+    }
+
+    private static void handleAddAccount(final ArrayList<User> users,
+                                         final CommandInput command) {
+        User user = FindCommands.findUserByEmail(command.getEmail(), users);
+        if (user != null) {
+            Account newAccount =
+            new Account(command.getCurrency(), command.getAccountType(),
+                                                command.getTimestamp());
+            user.addAccount(newAccount);
+
+            ObjectNode transactionMapper = new ObjectMapper().createObjectNode();
+            transactionMapper.put("description", "New account created");
+            transactionMapper.put("timestamp", command.getTimestamp());
+            user.getTransactions().add(transactionMapper);
+            user.getAccounts().getLast().getAccountTransaction().add(transactionMapper);
+        }
+    }
+
+    private static void handleDeleteAccount(final ArrayList<User> users,
+                        final CommandInput command, final ArrayNode output) {
+        User user = FindCommands.findUserByEmail(command.getEmail(), users);
+        assert user != null;
+        DeleteCommands.deleteAccountByIBAN(user, command.getAccount(),
+                    output, command.getTimestamp());
+    }
+
+    private static void handleDeleteCard(final ArrayList<User> users,
+                                         final CommandInput command) {
+        User user = FindCommands.findUserByEmail(command.getEmail(), users);
+        assert user != null;
+        DeleteCommands.deleteCardByCardNumber(user,
+                command.getCardNumber(), command.getTimestamp());
+    }
+
+    private static void handlePayOnline(final ArrayList<User> users,
+                            final CommandInput command, final ArrayNode output,
+                                        final ExchangeRate exchangeRates) {
+        User user = FindCommands.findUserByEmail(command.getEmail(), users);
+        assert user != null;
+        Pay.payOnline(user, command, output, exchangeRates);
+    }
+
+    private static void handleSetAlias(final ArrayList<User> users,
+                                       final CommandInput command) {
+        User user = FindCommands.findUserByEmail(command.getEmail(), users);
+        assert user != null;
+        Account account =
+            FindCommands.findAccountByIBANAndUser(command.getAccount(),
+                    user.getAccounts());
+        assert account != null;
+        account.setAlias(command.getAlias());
+    }
+
+    private static void handleCheckCardStatus(final ArrayList<User> users,
+                                    final CommandInput command, final ArrayNode output) {
+        if (CheckStatus.checkCardStatus(users, command) == null) {
+            ObjectNode cardStatus = new ObjectMapper().createObjectNode();
+            cardStatus.put("command", "checkCardStatus");
+            ObjectNode outputStatus = new ObjectMapper().createObjectNode();
+            outputStatus.put("description", "Card not found");
+            outputStatus.put("timestamp", command.getTimestamp());
+            cardStatus.put("output", outputStatus);
+            cardStatus.put("timestamp", command.getTimestamp());
+            output.add(cardStatus);
+        }
+    }
+
+    private static void handleSetMinimumBalance(final ArrayList<User> users,
+                                                final CommandInput command) {
+        Account account =
+                FindCommands.findAccountByAccountNumber(command.getAccount(), users);
+        assert account != null;
+        account.setMinBalance(command.getAmount());
+    }
+
+    private static void handleChangeInterestRate(final CommandInput command,
+                                final ArrayList<User> users, final ArrayNode output) {
+        ObjectNode changeInterestRateOutput =
+                InterestCommands.changeInterestRate(command, users);
+        if (changeInterestRateOutput != null) {
+            output.add(changeInterestRateOutput);
+        }
+    }
+
+    private static ObjectNode executeReport(final CommandInput command,
+                                            final ArrayList<User> users) {
         User user = FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
         ObjectNode report = new ObjectMapper().createObjectNode();
+
         if (user == null) {
             report.put("command", command.getCommand());
             ObjectNode outputStatus = new ObjectMapper().createObjectNode();
@@ -152,7 +214,9 @@ public class ExecuteCommands {
             report.put("timestamp", command.getTimestamp());
             return report;
         }
-        Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
+
+        Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(),
+                user.getAccounts());
         if (account == null) {
             report.put("command", command.getCommand());
             ObjectNode outputStatus = new ObjectMapper().createObjectNode();
@@ -162,19 +226,23 @@ public class ExecuteCommands {
             report.put("timestamp", command.getTimestamp());
             return report;
         }
+
         report.put("command", "report");
         ObjectNode outputReport = new ObjectMapper().createObjectNode();
         outputReport.put("IBAN", command.getAccount());
         outputReport.put("balance", account.getBalance());
         outputReport.put("currency", account.getCurrency());
-        ArrayNode reportOut = Report.report(account.getAccountTransaction(), command.getStartTimestamp(), command.getEndTimestamp());
+        ArrayNode reportOut = Report.report(account.getAccountTransaction(),
+                command.getStartTimestamp(), command.getEndTimestamp());
         outputReport.put("transactions", reportOut);
         report.put("output", outputReport);
         report.put("timestamp", command.getTimestamp());
+
         return report;
     }
 
-    public static ObjectNode executeSpendingsReport(CommandInput command, ArrayList<User> users) {
+    private static ObjectNode executeSpendingsReport(final CommandInput command,
+                                                     final ArrayList<User> users) {
         User user = FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
         ObjectNode report = new ObjectMapper().createObjectNode();
         if (user == null) {
@@ -186,7 +254,8 @@ public class ExecuteCommands {
             report.put("timestamp", command.getTimestamp());
             return report;
         }
-        Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
+        Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(),
+                            user.getAccounts());
         if (account == null) {
             report.put("command", command.getCommand());
             ObjectNode outputStatus = new ObjectMapper().createObjectNode();
@@ -198,8 +267,8 @@ public class ExecuteCommands {
         }
         report.put("command", "spendingsReport");
         ObjectNode outputReport = new ObjectMapper().createObjectNode();
-        if(account.getType().equals("savings")){
-            outputReport.put("error","This kind of report is not supported for a saving account");
+        if (account.getType().equals("savings")) {
+            outputReport.put("error", "This kind of report is not supported for a saving account");
             report.put("output", outputReport);
             report.put("timestamp", command.getTimestamp());
             return report;
@@ -207,25 +276,26 @@ public class ExecuteCommands {
         outputReport.put("IBAN", command.getAccount());
         outputReport.put("balance", account.getBalance());
         outputReport.put("currency", account.getCurrency());
-        ArrayNode transactionsOut = new ObjectMapper().createArrayNode();
-        transactionsOut = Report.spendingReportTransactions(account.getAccountTransaction(), command.getStartTimestamp(), command.getEndTimestamp());
+        ArrayNode transactionsOut =
+                Report.spendingReportTransactions(account.getAccountTransaction(),
+                        command.getStartTimestamp(), command.getEndTimestamp());
         outputReport.put("transactions", transactionsOut);
-        ArrayNode commerciantsOut = new ObjectMapper().createArrayNode();
-        commerciantsOut = Report.spendingReportCommerciants(account.getAccountTransaction(), command.getStartTimestamp(), command.getEndTimestamp());
-        outputReport.put("commerciants", SortCommands.sortCommerciants(commerciantsOut));
+        ArrayNode commerciantsOut =
+                    Report.spendingReportCommerciants(account.getAccountTransaction(),
+                    command.getStartTimestamp(), command.getEndTimestamp());
+        outputReport.put("commerciants",
+                        SortCommands.sortCommerciants(commerciantsOut));
         report.put("output", outputReport);
         report.put("timestamp", command.getTimestamp());
+
         return report;
     }
 
-    public static ArrayList<User> getUsersFromInput(ObjectInput input) {
-        UserInput UserInput[] = input.getUsers();
-        ArrayList<User> users = new ArrayList<User>();
-        for (org.poo.fileio.UserInput userInput : UserInput) {
-            User user = new User(userInput);
-            users.add(user);
+    private static ArrayList<User> getUsersFromInput(final ObjectInput input) {
+        ArrayList<User> users = new ArrayList<>();
+        for (org.poo.fileio.UserInput userInput : input.getUsers()) {
+            users.add(new User(userInput));
         }
         return users;
     }
-
 }

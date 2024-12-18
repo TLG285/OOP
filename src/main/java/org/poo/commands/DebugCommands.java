@@ -8,17 +8,22 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Card;
 import org.poo.fileio.CommandInput;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 
-public class DebugCommands {
-    /**
-     * @param users  - array-ul de useri prin care trebuie sa iterez
-     * @param output - formatul json
-     *               metoda are ca rol generarea output-ului json pentru userii din program
-     */
+public final class DebugCommands {
+    private DebugCommands() {
+        throw new UnsupportedOperationException("Utility Class");
+    }
 
-    public static void printUsers(ArrayList<User> users, ArrayNode output, CommandInput input) {
+    /**
+     * Prints user details, including account and card information, in a structured JSON format.
+     *
+     * @param users  The list of users to process.
+     * @param output The ArrayNode where the output will be appended.
+     * @param input  The command input containing the timestamp.
+     */
+    public static void printUsers(final ArrayList<User> users, final ArrayNode output,
+                                  final CommandInput input) {
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode command = mapper.createObjectNode();
         command.put("command", "printUsers");
@@ -29,7 +34,6 @@ public class DebugCommands {
             userNode.put("lastName", user.getLastName());
             userNode.put("email", user.getEmail());
             ArrayNode accountsInfo = mapper.createArrayNode();
-
             for (Account account : user.getAccounts()) {
                 ObjectNode accountInfo = mapper.createObjectNode();
                 accountInfo.put("IBAN", account.getIBAN());
@@ -55,9 +59,12 @@ public class DebugCommands {
 
     }
 
-    public static void printTransactions(User user, ArrayNode output) {
+    /**
+     * method that adds the Object node generated with the detTransactions method
+     * to the output
+     */
+    public static void printTransactions(final User user, final ArrayNode output) {
         output.add(user.getTransactions());
-
     }
 
 
