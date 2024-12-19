@@ -108,12 +108,6 @@ Permite setarea diverselor parametri pentru conturi.
 
 Oferă metode de sortare pentru diverse câmpuri, cum ar fi comercianții.
 
-<<<<<<< HEAD
-### **Design Pattern Utilizat**
-
-- **Singleton:** Proiectul utilizează acest design pattern pentru a garanta existența unei singure instanțe a anumitor
-  clase și pentru a facilita gestionarea centralizată a datelor.
-=======
 ### **Design Pattern-uri Utilizate**
 
 - **Singleton:** Proiectul utilizează acest design pattern pentru a garanta existența unei singure instanțe a anumitor
@@ -132,7 +126,7 @@ Oferă metode de sortare pentru diverse câmpuri, cum ar fi comercianții.
 #### **Problema la balanta conturilor**
 
 - **Problemă:** Am o eroare de cateva zecimale, undeva la zecimala a 12-a/ a 13-a pentru ballance
-- **Impact:** Din cauza asta imi pica testele 18, 19, 20, restul este identic ca in ref
+- **Impact:** Din cauza asta imi pica testele 19, 20, restul este identic ca in ref
 - **Rezolvare:** Nu am gasit o rezovare din pacate, probabil schimbarea ref-ului sau a testelor pentru a permite erori
   mai mari
 
@@ -140,7 +134,9 @@ Oferă metode de sortare pentru diverse câmpuri, cum ar fi comercianții.
 
 ### **Concluzii și Feedback**
 
-Proiectul a oferit oportunitatea de a implementa principii de design orientat pe obiecte și de a înțelege mai bine
+- Proiectul a oferit oportunitatea de a implementa principii de design orientat pe obiecte și de a înțelege mai bine
 complexitatea aplicațiilor bancare.
-Pe viitor, sugerez sa scrieti mai explicit cerintele task-urilor, daca nu aveam input, out si ref era imposibila
+- Pe viitor, sugerez sa scrieti mai explicit cerintele task-urilor, daca nu aveam input, out si ref era imposibila
 rezolvarea temei.
+- Alt sfat ar fi sa mentionati din start la cate zecimale se rotunjeste output-ul, la testele 18, 19 si 20 a fost
+foarte rau din punctul asta de vedere, ca nu a fost mentionat un numar de zecimale la balance.
