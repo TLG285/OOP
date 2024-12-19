@@ -64,11 +64,9 @@ public class ExchangeRate {
         queue.add(src);
         while (!queue.isEmpty()) {
             String current = queue.poll();
-            // Iterăm vecinii nodului curent
             for (Map.Entry<String, Double> neighbor : adjacencyList.get(current).entrySet()) {
                 String neighborNode = neighbor.getKey();
                 double newDist = distances.get(current) * neighbor.getValue();
-                // Actualizăm costul doar dacă am găsit o rută mai ieftină
                 if (newDist < distances.get(neighborNode)) {
                     distances.put(neighborNode, newDist);
                     queue.add(neighborNode);

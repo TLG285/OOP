@@ -10,7 +10,6 @@ import java.util.ArrayList;
 public final class AddCommands {
     private AddCommands() {
         throw new UnsupportedOperationException("Utility class");
-
     }
 
     /**

@@ -7,24 +7,38 @@ import org.poo.utils.Utils;
 @Getter
 @Setter
 public class Card {
-    String cardNumber;
-    String status;
+    private String cardNumber;
+    private String status;
+
     public Card() {
         this.cardNumber = Utils.generateCardNumber();
         status = "active";
     }
+
+    /**
+     * this method generates a new card
+     */
     public void generateNewCard() {
         this.cardNumber = Utils.generateCardNumber();
         status = "active";
     }
-    public boolean isFrozen(){
+
+    /**
+     * checks if the card is frozen
+     *
+     * @return
+     */
+    public boolean isFrozen() {
         return status.equals("frozen");
     }
-    public boolean isActive(){
+
+    /**
+     * checks if the card is active
+     *
+     * @return
+     */
+    public boolean isActive() {
         return status.equals("active");
-    }
-    public boolean hasWarning(){
-        return status.equals("warning");
     }
 
 

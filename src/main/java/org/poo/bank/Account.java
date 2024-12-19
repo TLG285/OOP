@@ -11,8 +11,9 @@ import java.util.ArrayList;
 @Getter
 @Setter
 public class Account {
+    private final int ballanceDif = 30;
     private String alias;
-    private String IBAN;
+    private String iban;
     private double balance;
     private String currency;
     private String type;
@@ -35,7 +36,7 @@ public class Account {
      * @param timestamp The creation timestamp of the account.
      */
     public Account(final String currency, final String type, final int timestamp) {
-        this.IBAN = Utils.generateIBAN();
+        this.iban = Utils.generateIBAN();
         this.currency = currency;
         this.type = type;
         this.cards = new ArrayList<>();
@@ -70,7 +71,7 @@ public class Account {
      * @return True if a warning condition exists, false otherwise.
      */
     public boolean checkWarning() {
-        return this.balance - this.minBalance <= 30;
+        return this.balance - this.minBalance <= ballanceDif;
     }
 
     /**

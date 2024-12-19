@@ -36,7 +36,7 @@ public final class FindCommands {
     public static Account findAccountByIBANAndUser(final String iban,
                                                     final ArrayList<Account> accounts) {
         for (Account account : accounts) {
-            if (account.getIBAN().equals(iban)) {
+            if (account.getIban().equals(iban)) {
                 return account;
             }
         }
@@ -55,7 +55,7 @@ public final class FindCommands {
                                               final ArrayList<User> users) {
         for (User user : users) {
             for (Account account : user.getAccounts()) {
-                if (account.getIBAN().equals(iban)) {
+                if (account.getIban().equals(iban)) {
                     return user;
                 }
             }
@@ -75,7 +75,7 @@ public final class FindCommands {
                                                      final ArrayList<User> users) {
         for (User user : users) {
             for (Account account : user.getAccounts()) {
-                if (account.getIBAN().equals(accountNumber)) {
+                if (account.getIban().equals(accountNumber)) {
                     return account;
                 }
             }

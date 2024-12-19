@@ -36,7 +36,7 @@ public final class DebugCommands {
             ArrayNode accountsInfo = mapper.createArrayNode();
             for (Account account : user.getAccounts()) {
                 ObjectNode accountInfo = mapper.createObjectNode();
-                accountInfo.put("IBAN", account.getIBAN());
+                accountInfo.put("IBAN", account.getIban());
                 accountInfo.put("balance", account.getBalance());
                 accountInfo.put("currency", account.getCurrency());
                 accountInfo.put("type", account.getType());

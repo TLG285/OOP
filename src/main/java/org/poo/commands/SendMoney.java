@@ -31,11 +31,11 @@ public final class SendMoney {
         User receiverUser = new User();
         for (User user : users) {
             for (Account ac : user.getAccounts()) {
-                if (ac.getIBAN().equals(accountIBAN)) {
+                if (ac.getIban().equals(accountIBAN)) {
                     currentUser = user;
                     account = ac;
                 }
-                if (ac.getIBAN().equals(receiverIBAN)
+                if (ac.getIban().equals(receiverIBAN)
                         || ac.getAlias().equals(receiverIBAN)) {
                     receiverUser = user;
                     receiver = ac;
@@ -59,7 +59,7 @@ public final class SendMoney {
         if (account.getBalance() - input.getAmount() >= 0) {
             account.removeFunds(input.getAmount());
             receiver.addFunds(conversionAmount);
-            if (account.getIBAN().equals(accountIBAN)) {
+            if (account.getIban().equals(accountIBAN)) {
                 sendInfo.put("amount",
                     CreateCommands.createStringAmount(input.getAmount(), account.getCurrency()));
                 sendInfo.put("description", input.getDescription());
@@ -70,7 +70,7 @@ public final class SendMoney {
                 currentUser.getTransactions().add(sendInfo);
                 account.getAccountTransaction().add(sendInfo);
             }
-            if (receiver.getIBAN().equals(receiverIBAN)) {
+            if (receiver.getIban().equals(receiverIBAN)) {
                 receiveInfo.put("amount",
                     CreateCommands.createStringAmount(conversionAmount, receiver.getCurrency()));
                 receiveInfo.put("description", input.getDescription());
@@ -114,7 +114,7 @@ public final class SendMoney {
         for (User user : users) {
             for (Account account : user.getAccounts()) {
                 for (String accountIBAN : accountsIBAN) {
-                    if (accountIBAN.equals(account.getIBAN())) {
+                    if (accountIBAN.equals(account.getIban())) {
                         accountsMap.put(accountIBAN, account);
                         usersMap.put(accountIBAN, user);
                     }
@@ -157,7 +157,6 @@ public final class SendMoney {
             double rate = exchangeRates.findExchangeRate(input.getCurrency(),
                     account.getCurrency());
             forEachExchanged = forEachAmount * rate;
-
             account.removeFunds(forEachExchanged);
             ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
             splitPaymentDetails.put("amount", forEachAmount);

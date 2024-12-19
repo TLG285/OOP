@@ -55,7 +55,7 @@ public final class Pay {
                         if (card.getClass().equals(OneTimeCard.class)) {
                             System.out.println("aici se schimba numarul de card boss");
                             ObjectNode destroyCardNotify = new ObjectMapper().createObjectNode();
-                            destroyCardNotify.put("account", account.getIBAN());
+                            destroyCardNotify.put("account", account.getIban());
                             destroyCardNotify.put("card", card.getCardNumber());
                             destroyCardNotify.put("cardHolder", user.getEmail());
                             destroyCardNotify.put("description", "The card has been destroyed");
@@ -64,7 +64,7 @@ public final class Pay {
                             account.getAccountTransaction().add(destroyCardNotify);
                             card.generateNewCard();
                             ObjectNode createCardNotify = new ObjectMapper().createObjectNode();
-                            createCardNotify.put("account", account.getIBAN());
+                            createCardNotify.put("account", account.getIban());
                             createCardNotify.put("card", card.getCardNumber());
                             createCardNotify.put("cardHolder", user.getEmail());
                             createCardNotify.put("description", "New card created");

@@ -20,7 +20,7 @@ public final class DeleteCommands {
         ObjectNode deleteAccount = mapper.createObjectNode();
         for (int i = 0; i < user.getAccounts().size(); i++) {
             Account account = user.getAccounts().get(i);
-            if (account.getIBAN().equals(iban)) {
+            if (account.getIban().equals(iban)) {
                 deleteAccount.put("command", "deleteAccount");
                 ObjectNode deleteContent = mapper.createObjectNode();
                 if (account.getBalance() == 0) {
@@ -68,7 +68,7 @@ public final class DeleteCommands {
                     deleteResult.put("description", "The card has been destroyed");
                     deleteResult.put("cardHolder", user.getEmail());
                     deleteResult.put("card", cardNumber);
-                    deleteResult.put("account", account.getIBAN());
+                    deleteResult.put("account", account.getIban());
                     user.getTransactions().add(deleteResult);
                     return;
                 }
