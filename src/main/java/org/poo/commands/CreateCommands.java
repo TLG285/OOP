@@ -12,10 +12,7 @@ import org.poo.find.FindCommands;
 import java.util.ArrayList;
 
 public final class CreateCommands {
-<<<<<<< HEAD
-=======
     private static final double MAX_TRANSACTION_LIMIT = 1e8;
->>>>>>> 6899407 (Nu merg testele 19 si 20, probleme la balance)
     private CreateCommands() {
         throw new UnsupportedOperationException("Utility class");
     }
@@ -62,10 +59,7 @@ public final class CreateCommands {
     public static void createOneTimeCard(final CommandInput command,
                                          final ArrayList<User> users) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
-<<<<<<< HEAD
-=======
         assert user != null;
->>>>>>> 6899407 (Nu merg testele 19 si 20, probleme la balance)
         Account account =
                 FindCommands.findAccountByIBANAndUser(command.getAccount(),
                         user.getAccounts());

@@ -23,11 +23,7 @@ public final class CheckStatus {
      * or {@code null} if the card is not found.
      */
     public static ObjectNode checkCardStatus(final ArrayList<User> users,
-<<<<<<< HEAD
-                                             final CommandInput input ) {
-=======
                                              final CommandInput input) {
->>>>>>> 6899407 (Nu merg testele 19 si 20, probleme la balance)
         ObjectNode status = new ObjectMapper().createObjectNode();
         for (User user : users) {
             for (Account account : user.getAccounts()) {

@@ -60,11 +60,7 @@ public class ExchangeRate {
         }
         distances.put(src, 1.0);
         PriorityQueue<String> queue =
-<<<<<<< HEAD
-            new PriorityQueue<>(Comparator.comparingDouble(distances::get));
-=======
                 new PriorityQueue<>(Comparator.comparingDouble(distances::get));
->>>>>>> 6899407 (Nu merg testele 19 si 20, probleme la balance)
         queue.add(src);
         while (!queue.isEmpty()) {
             String current = queue.poll();
