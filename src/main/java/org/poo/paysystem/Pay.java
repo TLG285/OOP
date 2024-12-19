@@ -50,7 +50,7 @@ public final class Pay {
                         double amount = CreateCommands.createFormatAmount(exchangedAmount);
                         response.put("timestamp", commandInput.getTimestamp());
                         response.put("description", "Card payment");
-                        response.put("amount", exchangedAmount);
+                        response.put("amount", amount);
                         response.put("commerciant", commandInput.getCommerciant());
                         user.getTransactions().add(response);
                         account.getAccountTransaction().add(response);

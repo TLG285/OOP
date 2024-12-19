@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Account;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -15,12 +16,13 @@ public final class SendMoney {
     private SendMoney() {
         throw new UnsupportedOperationException("Utility Class");
     }
+
     /**
      * Transfers money between two accounts, converting the amount based on exchange rates.
      * Records transactions for both the sender and receiver.
      *
-     * @param users the list of users with accounts to search through
-     * @param input the details of the money transfer
+     * @param users         the list of users with accounts to search through
+     * @param input         the details of the money transfer
      * @param exchangeRates the service used to find exchange rates for currency conversion
      */
 
@@ -64,7 +66,7 @@ public final class SendMoney {
             receiver.addFunds(conversionAmount);
             if (account.getIban().equals(accountIBAN)) {
                 sendInfo.put("amount",
-                    CreateCommands.createStringAmount(input.getAmount(), account.getCurrency()));
+                        CreateCommands.createStringAmount(input.getAmount(), account.getCurrency()));
                 sendInfo.put("description", input.getDescription());
                 sendInfo.put("receiverIBAN", input.getReceiver());
                 sendInfo.put("senderIBAN", input.getAccount());
@@ -75,7 +77,7 @@ public final class SendMoney {
             }
             if (receiver.getIban().equals(receiverIBAN)) {
                 receiveInfo.put("amount",
-                    CreateCommands.createStringAmount(conversionAmount, receiver.getCurrency()));
+                        CreateCommands.createStringAmount(conversionAmount, receiver.getCurrency()));
                 receiveInfo.put("description", input.getDescription());
                 receiveInfo.put("receiverIBAN", input.getReceiver());
                 receiveInfo.put("senderIBAN", input.getAccount());
@@ -109,7 +111,7 @@ public final class SendMoney {
         double forEachAmount = input.getAmount() / input.getAccounts().size();
         List<String> accountsIBAN = input.getAccounts();
         List<String> sortedAccountsIBAN = new ArrayList<>(accountsIBAN);
-        Collections.sort(sortedAccountsIBAN);
+        Collections.sort(sortedAccountsIBAN, Collections.reverseOrder());
         TreeMap<String, User> usersMap = new TreeMap<>();
         TreeMap<String, Account> accountsMap = new TreeMap<>();
 
@@ -124,7 +126,8 @@ public final class SendMoney {
                 }
             }
         }
-        for (String accountIBAN : sortedAccountsIBAN) {
+        for (int i = accountsIBAN.size(); i > 0; i--) {
+            String accountIBAN = accountsIBAN.get(i - 1);
             Account account = accountsMap.get(accountIBAN);
             usersMap.get(accountIBAN);
             double forEachExchanged;
@@ -137,8 +140,8 @@ public final class SendMoney {
                 splitPaymentDetails.put("amount", forEachAmount);
                 splitPaymentDetails.put("currency", input.getCurrency());
                 splitPaymentDetails.put("description",
-                    CreateCommands.createStringSplitPaymentDescription(input.getAmount(),
-                        input.getCurrency()));
+                        CreateCommands.createStringSplitPaymentDescription(input.getAmount(),
+                                input.getCurrency()));
                 splitPaymentDetails.put("error",
                         CreateCommands.createStringSplitPaymentError(accountIBAN));
                 ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
@@ -152,7 +155,8 @@ public final class SendMoney {
                 return;
             }
         }
-        for (String accountIBAN : sortedAccountsIBAN) {
+        for (int i = accountsIBAN.size(); i > 0; i--) {
+            String accountIBAN = accountsIBAN.get(i - 1);
             Account account = accountsMap.get(accountIBAN);
             User user = usersMap.get(accountIBAN);
             double forEachExchanged;
@@ -178,11 +182,11 @@ public final class SendMoney {
 
     /**
      * @param splitPaymentDetails this method adds the split
-     *payment details into account transactions and into users transactions
+     *                            payment details into account transactions and into users transactions
      */
     public static void addSplitPaymentDetails(final TreeMap<String, Account> accounts,
-                        final TreeMap<String, User> users, final List<String> accountsIBAN,
-                                               final ObjectNode splitPaymentDetails) {
+                                              final TreeMap<String, User> users, final List<String> accountsIBAN,
+                                              final ObjectNode splitPaymentDetails) {
         for (String accountIBAN : accountsIBAN) {
             Account account = accounts.get(accountIBAN);
             User user = users.get(accountIBAN);

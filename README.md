@@ -129,14 +129,19 @@ Oferă metode de sortare pentru diverse câmpuri, cum ar fi comercianții.
 - **Impact:** Din cauza asta imi pica testele 19, 20, restul este identic ca in ref
 - **Rezolvare:** Nu am gasit o rezovare din pacate, probabil schimbarea ref-ului sau a testelor pentru a permite erori
   mai mari
+- UPDATE: 19/12/2024 10:00PM am rezolvat toate problemele
+- aveam problema la afisarea erorilor din split payment (rezolvata prin parcurgere inversa a input-ului care continea
+  iban-urile, imi dadea un iban gresit pentru ca eu nu tineam cont ca tb sa afisez ultimul iban care nu avea balanta
+  contului suficient de mare pentru plata)
+- eroare la afisarea amount-ului si la afisarea balantei (rezolvate prin aproximari la a 8a zecimala)
 
 ---
 
 ### **Concluzii și Feedback**
 
 - Proiectul a oferit oportunitatea de a implementa principii de design orientat pe obiecte și de a înțelege mai bine
-complexitatea aplicațiilor bancare.
+  complexitatea aplicațiilor bancare.
 - Pe viitor, sugerez sa scrieti mai explicit cerintele task-urilor, daca nu aveam input, out si ref era imposibila
-rezolvarea temei.
+  rezolvarea temei.
 - Alt sfat ar fi sa mentionati din start la cate zecimale se rotunjeste output-ul, la testele 18, 19 si 20 a fost
-foarte rau din punctul asta de vedere, ca nu a fost mentionat un numar de zecimale la balance.
+  foarte rau din punctul asta de vedere, ca nu a fost mentionat un numar de zecimale la balance.

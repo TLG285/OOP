@@ -31,8 +31,9 @@ public final class ExecuteCommands {
         CommandInput[] commands = inputData.getCommands();
 
         for (CommandInput command : commands) {
-            System.out.println(command.getTimestamp() + "\n");
-
+            if(command.getTimestamp() == 21){
+                System.out.println("sda");
+            }
             // Route command to its specific handler method
             switch (command.getCommand()) {
                 case "printUsers" -> executePrintUsers(users, output, command);

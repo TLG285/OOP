@@ -149,7 +149,14 @@ public final class CreateCommands {
      * @return
      */
     public static double createFormatAmount(final double amount) {
-        return Math.round(amount);
+        double fractionalPart = Math.abs(amount - Math.floor(amount));
+        if (fractionalPart > 0.9999) {
+            int rounded = (int) Math.ceil(amount);
+            return(rounded);
+        } else {
+            return amount;
+        }
+
     }
 
 }
