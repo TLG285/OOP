@@ -12,6 +12,10 @@ import org.poo.find.FindCommands;
 import java.util.ArrayList;
 
 public final class CreateCommands {
+<<<<<<< HEAD
+=======
+    private static final double MAX_TRANSACTION_LIMIT = 1e8;
+>>>>>>> 6899407 (Nu merg testele 19 si 20, probleme la balance)
     private CreateCommands() {
         throw new UnsupportedOperationException("Utility class");
     }
@@ -33,6 +37,7 @@ public final class CreateCommands {
                     FindCommands.findAccountByIBANAndUser(command.getAccount(),
                             user.getAccounts());
             Card newCard = new Card();
+            assert account != null;
             account.addCard(newCard);
             SetCommands.setCardStatus(newCard, "active");
             ObjectNode cardDetails = new ObjectMapper().createObjectNode();
@@ -57,6 +62,10 @@ public final class CreateCommands {
     public static void createOneTimeCard(final CommandInput command,
                                          final ArrayList<User> users) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
+<<<<<<< HEAD
+=======
+        assert user != null;
+>>>>>>> 6899407 (Nu merg testele 19 si 20, probleme la balance)
         Account account =
                 FindCommands.findAccountByIBANAndUser(command.getAccount(),
                         user.getAccounts());
@@ -130,4 +139,23 @@ public final class CreateCommands {
     public static String createStringInterestChange(final double amount) {
         return "Interest rate of the account changed to " + amount;
     }
+
+    /**
+     * function that aproximates the conversion
+     * @param amount
+     * @return
+     */
+    public static double createFormatConversion(final double amount) {
+        return Math.round(amount * MAX_TRANSACTION_LIMIT) / MAX_TRANSACTION_LIMIT;
+    }
+
+    /**
+     * function that aproximates the amount
+     * @param amount
+     * @return
+     */
+    public static double createFormatAmount(final double amount) {
+        return Math.round(amount);
+    }
+
 }

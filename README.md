@@ -108,10 +108,22 @@ Permite setarea diverselor parametri pentru conturi.
 
 Oferă metode de sortare pentru diverse câmpuri, cum ar fi comercianții.
 
+<<<<<<< HEAD
 ### **Design Pattern Utilizat**
 
 - **Singleton:** Proiectul utilizează acest design pattern pentru a garanta existența unei singure instanțe a anumitor
   clase și pentru a facilita gestionarea centralizată a datelor.
+=======
+### **Design Pattern-uri Utilizate**
+
+- **Singleton:** Proiectul utilizează acest design pattern pentru a garanta existența unei singure instanțe a anumitor
+  clase și pentru a facilita gestionarea centralizată a datelor.
+- **Command Pattern:** Encapsulează fiecare cerere (comandă) într-o metodă specifică, permițând executarea acesteia
+  într-un mod flexibil și decuplat.
+- **Factory Method Pattern:** Creează obiecte într-un mod centralizat, cum ar fi Account în metoda executeAddAccount,
+  pentru a controla instanțierea acestora.
+- **Strategy Pattern:** Selectează și execută o strategie specifică pentru fiecare tip de comandă prin metode dedicate,
+  în funcție de valoarea command.getCommand().
 
 ---
 

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Account;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
+<<<<<<< HEAD
 import java.util.*;
 
 public final class SendMoney {
@@ -23,6 +24,28 @@ public final class SendMoney {
 
     public static void sendMoney(final ArrayList<User> users, final CommandInput input,
                                                  final ExchangeRate exchangeRates) {
+=======
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.TreeMap;
+
+public final class SendMoney {
+    private SendMoney() {
+        throw new UnsupportedOperationException("Utility Class");
+    }
+    /**
+     * Transfers money between two accounts, converting the amount based on exchange rates.
+     * Records transactions for both the sender and receiver.
+     *
+     * @param users the list of users with accounts to search through
+     * @param input the details of the money transfer
+     * @param exchangeRates the service used to find exchange rates for currency conversion
+     */
+
+    public static void sendMoney(final ArrayList<User> users, final CommandInput input,
+                                 final ExchangeRate exchangeRates) {
+>>>>>>> 6899407 (Nu merg testele 19 si 20, probleme la balance)
         Account account = new Account();
         Account receiver = new Account();
         String accountIBAN = input.getAccount();
@@ -123,13 +146,17 @@ public final class SendMoney {
         }
         for (String accountIBAN : sortedAccountsIBAN) {
             Account account = accountsMap.get(accountIBAN);
+<<<<<<< HEAD
             User user = usersMap.get(accountIBAN);
             double forEachExchanged = 0;
+=======
+            usersMap.get(accountIBAN);
+            double forEachExchanged;
+>>>>>>> 6899407 (Nu merg testele 19 si 20, probleme la balance)
             double rate = exchangeRates.findExchangeRate(input.getCurrency(),
                     account.getCurrency());
             forEachExchanged = forEachAmount * rate;
             if (account.getBalance() < forEachExchanged) {
-
                 //trebuie sa trec prin fiecare cont si sa adaug split payment
                 ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
                 splitPaymentDetails.put("amount", forEachAmount);
@@ -153,7 +180,11 @@ public final class SendMoney {
         for (String accountIBAN : sortedAccountsIBAN) {
             Account account = accountsMap.get(accountIBAN);
             User user = usersMap.get(accountIBAN);
+<<<<<<< HEAD
             double forEachExchanged = 0;
+=======
+            double forEachExchanged;
+>>>>>>> 6899407 (Nu merg testele 19 si 20, probleme la balance)
             double rate = exchangeRates.findExchangeRate(input.getCurrency(),
                     account.getCurrency());
             forEachExchanged = forEachAmount * rate;

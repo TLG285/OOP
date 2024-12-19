@@ -60,7 +60,11 @@ public class ExchangeRate {
         }
         distances.put(src, 1.0);
         PriorityQueue<String> queue =
+<<<<<<< HEAD
             new PriorityQueue<>(Comparator.comparingDouble(distances::get));
+=======
+                new PriorityQueue<>(Comparator.comparingDouble(distances::get));
+>>>>>>> 6899407 (Nu merg testele 19 si 20, probleme la balance)
         queue.add(src);
         while (!queue.isEmpty()) {
             String current = queue.poll();
@@ -68,7 +72,7 @@ public class ExchangeRate {
                 String neighborNode = neighbor.getKey();
                 double newDist = distances.get(current) * neighbor.getValue();
                 if (newDist < distances.get(neighborNode)) {
-                    distances.put(neighborNode, newDist);
+                    distances.put(neighborNode, CreateCommands.createFormatConversion(newDist));
                     queue.add(neighborNode);
                 }
             }

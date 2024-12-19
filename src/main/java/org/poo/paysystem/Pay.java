@@ -6,6 +6,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Account;
 import org.poo.bank.Card;
 import org.poo.bank.OneTimeCard;
+<<<<<<< HEAD
+=======
+import org.poo.commands.CreateCommands;
+>>>>>>> 6899407 (Nu merg testele 19 si 20, probleme la balance)
 import org.poo.commands.ExchangeRate;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
@@ -46,6 +50,7 @@ public final class Pay {
                             >= account.getMinBalance() && !card.isFrozen()) {
                         account.removeFunds(exchangedAmount);
                         ObjectNode response = new ObjectMapper().createObjectNode();
+                        double amount = CreateCommands.createFormatAmount(exchangedAmount);
                         response.put("timestamp", commandInput.getTimestamp());
                         response.put("description", "Card payment");
                         response.put("amount", exchangedAmount);
