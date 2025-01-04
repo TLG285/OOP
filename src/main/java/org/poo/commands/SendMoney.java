@@ -71,7 +71,9 @@ public final class SendMoney {
         if (account.getBalance() - input.getAmount() >= 0) {
             Plan currentPlan = ServicePlanFactory.createPlan(currentUser.getCurrentPlanType());
             assert currentPlan != null;
-            double commision = currentPlan.getCommision(input.getAmount());
+            double amountInRon = input.getAmount() * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
+            double commisionRate = currentPlan.getCommision(amountInRon);
+            double commision = conversionAmount * commisionRate;
             account.removeFunds(input.getAmount() + commision);
             receiver.addFunds(conversionAmount);
             if (account.getIban().equals(accountIBAN)) {
@@ -138,6 +140,7 @@ public final class SendMoney {
                 }
             }
         }
+
         for (int i = accountsIBAN.size(); i > 0; i--) {
             String accountIBAN = accountsIBAN.get(i - 1);
             Account account = accountsMap.get(accountIBAN);
@@ -176,7 +179,9 @@ public final class SendMoney {
             forEachExchanged = forEachAmount * rate;
             Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
             assert currentPlan != null;
-            double commision = currentPlan.getCommision(input.getAmount());
+            double amountInRon = input.getAmount() * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
+            double commisionRate = currentPlan.getCommision(amountInRon);
+            double commision = forEachExchanged * commisionRate;
             account.removeFunds(forEachExchanged + commision);
             ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
             splitPaymentDetails.put("amount", forEachAmount);
@@ -193,7 +198,6 @@ public final class SendMoney {
             account.getAccountTransaction().add(splitPaymentDetails);
         }
     }
-
     /**
      * @param splitPaymentDetails this method adds the split
      *                            payment details into account transactions and into users

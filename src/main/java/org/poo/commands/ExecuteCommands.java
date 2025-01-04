@@ -38,15 +38,16 @@ public final class ExecuteCommands {
      * @param output    Collection where the results of command execution are added.
      */
     public static void execute(final ObjectInput inputData, final ArrayNode output) {
-        ArrayList<User> users = getUsersFromInput(inputData);
+        ArrayList<User> users = BankingInfo.getUsers();
+        users.addAll(getUsersFromInput(inputData));
         ExchangeRate exchangeRates = new ExchangeRate(inputData.getExchangeRates());
         CommandInput[] commands = inputData.getCommands();
-        HashMap<String, Commerciant> commerciantsHashMap = getCommerciantsFromInput(inputData);
-        BankingInfo bankingInfo = new BankingInfo(users,commerciantsHashMap);
+        HashMap<String, Commerciant> commerciantsHashMap = BankingInfo.getCommerciants();
+        commerciantsHashMap.putAll(getCommerciantsFromInput(inputData));
         for (int i = 0; i < commands.length; i++) {
             // Route command to its specific handler method
             CommandInput command = commands[i];
-            if (command.getTimestamp() == 59) {
+            if (command.getTimestamp() == 42) {
                 System.out.println("ceva");
             }
             switch (command.getCommand()) {
@@ -362,12 +363,16 @@ public final class ExecuteCommands {
             output.add(descrption);
             return;
         }
+        //problema poate fi de la faptul ca eu nu compar cu ron in cazul conturilor silver
+        //trebuie sa dau ca input pentru commision ron si dupa sa convertesc rezultatul primit
+        //in valuta contului curent
         double rate = exchangeRates.findExchangeRate("RON", account.getCurrency());
         double convert = command.getAmount() * rate;
         if (account.getBalance() >= convert) {
             Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
             assert currentPlan != null;
-            double commision = currentPlan.getCommision(convert);
+            double commisionRate = currentPlan.getCommision(command.getAmount());
+            double commision = convert * commisionRate;
             account.removeFunds(convert + commision);
             ObjectNode descrption = new ObjectMapper().createObjectNode();
             descrption.put("amount", command.getAmount());

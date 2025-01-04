@@ -8,6 +8,7 @@ import org.poo.serviceplan.ServicePlanFactory;
 import org.poo.utils.Utils;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 @Getter
 @Setter
@@ -22,6 +23,9 @@ public class Account {
     private int timestamp;
     private double minBalance;
     private ArrayNode accountTransaction;
+    private HashMap<String, ArrayList<Double>> discounts;
+    private Double totalSpentSum;
+
     public Account() {
     }
 
@@ -41,6 +45,8 @@ public class Account {
         this.minBalance = 0.0;
         this.interestRate = interestRate;
         this.accountTransaction = new ObjectMapper().createArrayNode();
+        this.discounts = new HashMap<>();
+        totalSpentSum = 0.0;
     }
 
     /**
@@ -64,6 +70,7 @@ public class Account {
     /**
      * Checks if the account balance is close to the minimum balance threshold.
      * A warning is triggered if the difference is less than or equal to 30.
+     *
      * @return True if a warning condition exists, false otherwise.
      */
     public boolean checkWarning() {
@@ -81,13 +88,14 @@ public class Account {
 
     /**
      * Removes funds from the account balance.
+     *
      * @param funds The amount of funds to be removed.
      */
     public void removeFunds(final double funds) {
         this.balance = Math.round((this.balance - funds) * 1000.0) / 1000.0;
     }
 
-    public String getType(){
+    public String getType() {
         return "classic";
     }
 }

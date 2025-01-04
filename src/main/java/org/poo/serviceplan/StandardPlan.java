@@ -5,7 +5,7 @@ public class StandardPlan extends Plan {
 
     @Override
     public double getCommision(double amount) {
-        return amount * commision;
+        return commision;
     }
 
     public double getCashBack(double amount) {

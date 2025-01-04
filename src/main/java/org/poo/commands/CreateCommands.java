@@ -5,14 +5,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Account;
+import org.poo.bank.BankingInfo;
 import org.poo.bank.Card;
 import org.poo.bank.OneTimeCard;
+import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
 import org.poo.find.FindCommands;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 
 public final class CreateCommands {
     private static final double MAX_TRANSACTION_LIMIT = 1e8;
@@ -194,13 +198,16 @@ public final class CreateCommands {
      */
     public static int createTransactionsNumber(final ArrayNode transactions, String type) {
         int transactionsNumber = 0;
+        HashMap<String, Commerciant> commerciants = BankingInfo.getCommerciants();
         for (JsonNode transaction : transactions) {
             if (transaction.has("amount") && transaction.get("amount").isNumber()) {
-                transactionsNumber += 1;
+                Commerciant commerciant = commerciants.get(transaction.get("commerciant").asText());
+                if (commerciant.getType().equals(type)) {
+                    transactionsNumber += 1;
+                }
             }
         }
         return transactionsNumber;
     }
-
 
 }

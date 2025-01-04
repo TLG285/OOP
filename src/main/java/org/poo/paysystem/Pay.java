@@ -7,6 +7,7 @@ import org.poo.bank.Account;
 import org.poo.bank.Card;
 import org.poo.bank.OneTimeCard;
 import org.poo.cashback.CashBackFactory;
+import org.poo.cashback.ValidateCashBack;
 import org.poo.commands.CreateCommands;
 import org.poo.commands.ExchangeRate;
 import org.poo.entities.Commerciant;
@@ -17,6 +18,7 @@ import org.poo.serviceplan.Plan;
 import org.poo.serviceplan.ServicePlanFactory;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public final class Pay {
     private Pay() {
@@ -53,10 +55,23 @@ public final class Pay {
                             >= account.getMinBalance() && !card.isFrozen()) {
                         Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
                         assert currentPlan != null;
-                        double commision = currentPlan.getCommision(exchangedAmount);
+                        double amountInRon = commandInput.getAmount() * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
+                        double commisionRate = currentPlan.getCommision(amountInRon);
+                        double commision = exchangedAmount * commisionRate;
                         account.removeFunds(exchangedAmount + commision);
                         ObjectNode response = new ObjectMapper().createObjectNode();
-                        double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(), user, commerciant, exchangedAmount);
+                        double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(), user, commerciant, amountInRon);
+//                        if (ValidateCashBack.applyCashBack(account.getDiscounts().get(commerciant.getType()), cashbackRate) && cashbackRate != 0.0) {
+//                            HashMap<String, ArrayList<Double>> discounts = account.getDiscounts();
+//                            if (discounts.containsKey(commerciant.getType())) {
+//                                discounts.get(commerciant.getType()).add(cashbackRate);
+//                            } else {
+//                                discounts.put(commerciant.getType(), new ArrayList<>());
+//                                discounts.get(commerciant.getType()).add(cashbackRate);
+//                            }
+//                        } else {
+//                            cashbackRate = 0.0;
+//                        }
                         double cashback = exchangedAmount * cashbackRate;
                         account.addFunds(cashback);
                         double amount = CreateCommands.createFormatAmount(exchangedAmount);

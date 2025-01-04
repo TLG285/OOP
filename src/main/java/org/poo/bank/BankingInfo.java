@@ -1,23 +1,22 @@
 package org.poo.bank;
 
 import lombok.Getter;
-import lombok.Setter;
 import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Random;
 
-@Getter
-@Setter
+//Utility Class
 public class BankingInfo {
-    ArrayList<User> users;
-    HashMap<String, Commerciant> commerciants;
+    @Getter
+    private static ArrayList<User> users = new ArrayList<>();
+    @Getter
+    private static HashMap<String, Commerciant> commerciants = new HashMap<>();
 
-    public BankingInfo(ArrayList<User> users,
-                       HashMap<String, Commerciant> commerciants) {
-        this.users = users;
-        this.commerciants = commerciants;
+    public static void reset() {
+        users.clear();
+        commerciants.clear();
     }
-
 }

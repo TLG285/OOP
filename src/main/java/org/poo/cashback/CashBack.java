@@ -1,9 +1,12 @@
 package org.poo.cashback;
 
+import org.poo.bank.BankingInfo;
 import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 import org.poo.serviceplan.Plan;
 import org.poo.serviceplan.ServicePlanFactory;
+
+import java.util.HashMap;
 
 //am folosit strategy si factory
 public class CashBack {
@@ -16,6 +19,7 @@ public class CashBack {
         @Override
         public double getCashBack(User user, Commerciant commerciant, double amount) {
             String type = commerciant.getType();
+
             switch (type) {
                 case "Food":
                     if (user.getNoOfTransactions("Food").equals(2)) {
@@ -26,10 +30,12 @@ public class CashBack {
                     if (user.getNoOfTransactions("Clothes").equals(5)) {
                         return 5.0 / 100;
                     }
+                    break;
                 case "Tech":
                     if (user.getNoOfTransactions("Tech").equals(10)) {
                         return 10.0 / 100;
                     }
+                    break;
                 default:
                     return 0.0;
             }

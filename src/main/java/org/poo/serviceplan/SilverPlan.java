@@ -6,7 +6,7 @@ public class SilverPlan extends Plan {
         if (amount < 500) {
             return commision;
         }
-        return 0.1 * commision;
+        return 0.1 / 100;
     }
 
     public double getCashBack(double amount) {
