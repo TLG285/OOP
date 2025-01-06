@@ -165,7 +165,7 @@ public final class CreateCommands {
             int rounded = (int) Math.ceil(amount);
             return (rounded);
         } else {
-            return amount;
+            return Math.round(amount * 100.0) / 100.0;
         }
 
     }

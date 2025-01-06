@@ -2,6 +2,7 @@ package org.poo.commands;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.util.Comparator;
@@ -36,6 +37,26 @@ public final class SortCommands {
         });
 
         return groupedCommerciants;
+    }
 
+    /**
+     * this method sorts an ArrayNode by the timestamp
+     * @param dataArray
+     * @return
+     */
+    public static ArrayNode sortJsonByTimestamp(ArrayNode dataArray) {
+        if (dataArray == null) {
+            throw new IllegalArgumentException("Array-ul de intrare nu poate fi null.");
+        }
+
+        // Creăm un ArrayNode gol pentru rezultatele sortate
+        ArrayNode sortedArray = new ArrayNode(JsonNodeFactory.instance);
+
+        // Sortăm ArrayNode-ul după câmpul "timestamp"
+        StreamSupport.stream(dataArray.spliterator(), false)
+                .sorted(Comparator.comparingInt(node -> node.get("timestamp").asInt()))
+                .forEach(sortedArray::add);
+
+        return sortedArray;
     }
 }

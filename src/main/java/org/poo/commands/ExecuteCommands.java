@@ -13,6 +13,9 @@ import org.poo.fileio.CommandInput;
 import org.poo.fileio.CommerciantInput;
 import org.poo.fileio.ObjectInput;
 import org.poo.find.FindCommands;
+import org.poo.payments.AcceptSplitPayment;
+import org.poo.payments.RejectSplitPayment;
+import org.poo.payments.SplitPayment;
 import org.poo.paysystem.Pay;
 import org.poo.report.Report;
 import org.poo.serviceplan.Plan;
@@ -40,14 +43,15 @@ public final class ExecuteCommands {
     public static void execute(final ObjectInput inputData, final ArrayNode output) {
         ArrayList<User> users = BankingInfo.getUsers();
         users.addAll(getUsersFromInput(inputData));
-        ExchangeRate exchangeRates = new ExchangeRate(inputData.getExchangeRates());
+        BankingInfo.initiateExchangeRate(inputData.getExchangeRates());
+        ExchangeRate exchangeRates = BankingInfo.getExchangeRates();
         CommandInput[] commands = inputData.getCommands();
         HashMap<String, Commerciant> commerciantsHashMap = BankingInfo.getCommerciants();
         commerciantsHashMap.putAll(getCommerciantsFromInput(inputData));
         for (int i = 0; i < commands.length; i++) {
             // Route command to its specific handler method
             CommandInput command = commands[i];
-            if (command.getTimestamp() == 42) {
+            if (command.getTimestamp() == 8) {
                 System.out.println("ceva");
             }
             switch (command.getCommand()) {
@@ -64,7 +68,7 @@ public final class ExecuteCommands {
                 case "setAlias" -> handleSetAlias(users, command);
                 case "checkCardStatus" -> handleCheckCardStatus(users, command, output);
                 case "setMinimumBalance" -> handleSetMinimumBalance(users, command);
-                case "splitPayment" -> SendMoney.spiltPayment(users, command, exchangeRates);
+                case "splitPayment" -> SplitPayment.splitPayment(command, exchangeRates);
                 case "report" -> output.add(executeReport(users, command));
                 case "spendingsReport" -> output.add(executeSpendingsReport(command, users));
                 case "changeInterestRate" -> handleChangeInterestRate(command, users, output);
@@ -72,6 +76,8 @@ public final class ExecuteCommands {
                 case "withdrawSavings" -> executeWithdrawSavings(command, users, output, exchangeRates);
                 case "upgradePlan" -> ServicePlanUpgrade.Upgrade(command, users, output, exchangeRates);
                 case "cashWithdrawal" -> executeCashWithdraw(command, users, output, exchangeRates);
+                case "acceptSplitPayment" -> AcceptSplitPayment.execute(command);
+                case "rejectSplitPayment" -> RejectSplitPayment.execute(command);
                 default ->
                         System.out.println("Unknown command: " + command.getCommand() + " timestamp: " + command.getTimestamp());
             }

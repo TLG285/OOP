@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Account;
+import org.poo.bank.BankingInfo;
 import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
@@ -109,108 +110,124 @@ public final class SendMoney {
         }
     }
 
-    /**
-     * Processes a split payment across multiple accounts,
-     * verifying if each account has enough balance.
-     * If any account does not have sufficient funds,
-     * it records an error for the split payment.
-     *
-     * @param users         the list of users with accounts to process the payment
-     * @param input         the details of the split payment, including amount and involved accounts
-     * @param exchangeRates the service used to convert the currency of the payment
-     */
 
-    public static void spiltPayment(final ArrayList<User> users, final CommandInput input,
-                                    final ExchangeRate exchangeRates) {
-        double forEachAmount = input.getAmount() / input.getAccounts().size();
-        List<String> accountsIBAN = input.getAccounts();
-        List<String> sortedAccountsIBAN = new ArrayList<>(accountsIBAN);
-        Collections.sort(sortedAccountsIBAN, Collections.reverseOrder());
-        TreeMap<String, User> usersMap = new TreeMap<>();
-        TreeMap<String, Account> accountsMap = new TreeMap<>();
 
-        //adaugam conturile si useri in HashMap-uri pentru accces mai usor
-        for (User user : users) {
-            for (Account account : user.getAccounts()) {
-                for (String accountIBAN : accountsIBAN) {
-                    if (accountIBAN.equals(account.getIban())) {
-                        accountsMap.put(accountIBAN, account);
-                        usersMap.put(accountIBAN, user);
-                    }
-                }
-            }
-        }
-
-        for (int i = accountsIBAN.size(); i > 0; i--) {
-            String accountIBAN = accountsIBAN.get(i - 1);
-            Account account = accountsMap.get(accountIBAN);
-            usersMap.get(accountIBAN);
-            double forEachExchanged;
-            double rate = exchangeRates.findExchangeRate(input.getCurrency(),
-                    account.getCurrency());
-            forEachExchanged = forEachAmount * rate;
-            if (account.getBalance() < forEachExchanged) {
-                //trebuie sa trec prin fiecare cont si sa adaug split payment
-                ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
-                splitPaymentDetails.put("amount", forEachAmount);
-                splitPaymentDetails.put("currency", input.getCurrency());
-                splitPaymentDetails.put("description",
-                        CreateCommands.createStringSplitPaymentDescription(input.getAmount(),
-                                input.getCurrency()));
-                splitPaymentDetails.put("error",
-                        CreateCommands.createStringSplitPaymentError(accountIBAN));
-                ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
-                for (String addAccountIBAN : accountsIBAN) {
-                    involvedAccounts.add(addAccountIBAN);
-                }
-                splitPaymentDetails.put("involvedAccounts", involvedAccounts);
-                splitPaymentDetails.put("timestamp", input.getTimestamp());
-                addSplitPaymentDetails(accountsMap, usersMap, accountsIBAN, splitPaymentDetails);
-                return;
-            }
-        }
-        for (int i = accountsIBAN.size(); i > 0; i--) {
-            String accountIBAN = accountsIBAN.get(i - 1);
-            Account account = accountsMap.get(accountIBAN);
-            User user = usersMap.get(accountIBAN);
-            double forEachExchanged;
-            double rate = exchangeRates.findExchangeRate(input.getCurrency(),
-                    account.getCurrency());
-            forEachExchanged = forEachAmount * rate;
-            Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
-            assert currentPlan != null;
-            double amountInRon = input.getAmount() * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
-            double commisionRate = currentPlan.getCommision(amountInRon);
-            double commision = forEachExchanged * commisionRate;
-            account.removeFunds(forEachExchanged + commision);
-            ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
-            splitPaymentDetails.put("amount", forEachAmount);
-            splitPaymentDetails.put("currency", input.getCurrency());
-            splitPaymentDetails.put("description",
-                    CreateCommands.createStringSplit(input.getAmount(), input.getCurrency()));
-            ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
-            for (String accountInput : input.getAccounts()) {
-                involvedAccounts.add(accountInput);
-            }
-            splitPaymentDetails.put("involvedAccounts", involvedAccounts);
-            splitPaymentDetails.put("timestamp", input.getTimestamp());
-            user.getTransactions().add(splitPaymentDetails);
-            account.getAccountTransaction().add(splitPaymentDetails);
-        }
-    }
-    /**
-     * @param splitPaymentDetails this method adds the split
-     *                            payment details into account transactions and into users
-     *                            transactions
-     */
-    public static void addSplitPaymentDetails(final TreeMap<String, Account> accounts,
-                                              final TreeMap<String, User> users, final List<String> accountsIBAN,
-                                              final ObjectNode splitPaymentDetails) {
-        for (String accountIBAN : accountsIBAN) {
-            Account account = accounts.get(accountIBAN);
-            User user = users.get(accountIBAN);
-            user.getTransactions().add(splitPaymentDetails);
-            account.getAccountTransaction().add(splitPaymentDetails);
-        }
-    }
+//    /**
+//     * Processes a split payment across multiple accounts,
+//     * verifying if each account has enough balance.
+//     * If any account does not have sufficient funds,
+//     * it records an error for the split payment.
+//     *
+//     * @param input         the details of the split payment, including amount and involved accounts
+//     * @param exchangeRates the service used to convert the currency of the payment
+//     */
+//    public static void spiltPayment(final CommandInput input,
+//                                    final ExchangeRate exchangeRates) {
+//        ArrayList<User> users = BankingInfo.getUsers();
+//        double forEachAmount = input.getAmount() / input.getAccounts().size();
+//        List<String> accountsIBAN = input.getAccounts();
+//        List<String> sortedAccountsIBAN = new ArrayList<>(accountsIBAN);
+//        Collections.sort(sortedAccountsIBAN, Collections.reverseOrder());
+//        TreeMap<String, User> usersMap = new TreeMap<>();
+//        TreeMap<String, Account> accountsMap = new TreeMap<>();
+//
+//        //adaugam conturile si useri in HashMap-uri pentru accces mai usor
+//        for (User user : users) {
+//            for (Account account : user.getAccounts()) {
+//                for (String accountIBAN : accountsIBAN) {
+//                    if (accountIBAN.equals(account.getIban())) {
+//                        accountsMap.put(accountIBAN, account);
+//                        usersMap.put(accountIBAN, user);
+//                    }
+//                }
+//            }
+//        }
+//        switch (input.getSplitPaymentType()) {
+//            case "equal":
+//                Runnable splitPaymentEqual = () -> {
+//                    for (int i = accountsIBAN.size(); i > 0; i--) {
+//                        String accountIBAN = accountsIBAN.get(i - 1);
+//                        Account account = accountsMap.get(accountIBAN);
+//                        usersMap.get(accountIBAN);
+//                        double forEachExchanged;
+//                        double rate = exchangeRates.findExchangeRate(input.getCurrency(),
+//                                account.getCurrency());
+//                        forEachExchanged = forEachAmount * rate;
+//                        if (account.getBalance() < forEachExchanged) {
+//                            //trebuie sa trec prin fiecare cont si sa adaug split payment
+//                            ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
+//                            splitPaymentDetails.put("amount", forEachAmount);
+//                            splitPaymentDetails.put("currency", input.getCurrency());
+//                            splitPaymentDetails.put("description",
+//                                    CreateCommands.createStringSplitPaymentDescription(input.getAmount(),
+//                                            input.getCurrency()));
+//                            splitPaymentDetails.put("error",
+//                                    CreateCommands.createStringSplitPaymentError(accountIBAN));
+//                            ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
+//                            for (String addAccountIBAN : accountsIBAN) {
+//                                involvedAccounts.add(addAccountIBAN);
+//                            }
+//                            splitPaymentDetails.put("involvedAccounts", involvedAccounts);
+//                            splitPaymentDetails.put("timestamp", input.getTimestamp());
+//                            addSplitPaymentDetails(accountsMap, usersMap, accountsIBAN, splitPaymentDetails);
+//                            return;
+//                        }
+//                    }
+//                    for (int i = accountsIBAN.size(); i > 0; i--) {
+//                        String accountIBAN = accountsIBAN.get(i - 1);
+//                        Account account = accountsMap.get(accountIBAN);
+//                        User user = usersMap.get(accountIBAN);
+//                        double forEachExchanged;
+//                        double rate = exchangeRates.findExchangeRate(input.getCurrency(),
+//                                account.getCurrency());
+//                        forEachExchanged = forEachAmount * rate;
+//                        Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
+//                        assert currentPlan != null;
+//                        double amountInRon = input.getAmount() * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
+//                        double commisionRate = currentPlan.getCommision(amountInRon);
+//                        double commision = forEachExchanged * commisionRate;
+//                        account.removeFunds(forEachExchanged + commision);
+//                        ObjectNode splitPaymentDetails = new ObjectMapper().createObjectNode();
+//                        splitPaymentDetails.put("amount", forEachAmount);
+//                        splitPaymentDetails.put("currency", input.getCurrency());
+//                        splitPaymentDetails.put("description",
+//                                CreateCommands.createStringSplit(input.getAmount(), input.getCurrency()));
+//                        ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
+//                        for (String accountInput : input.getAccounts()) {
+//                            involvedAccounts.add(accountInput);
+//                        }
+//                        splitPaymentDetails.put("involvedAccounts", involvedAccounts);
+//                        splitPaymentDetails.put("timestamp", input.getTimestamp());
+//                        user.getTransactions().add(splitPaymentDetails);
+//                        account.getAccountTransaction().add(splitPaymentDetails);
+//                    }
+//                };
+//                break;
+//            case "custom":
+//                Runnable splitPaymentCustom = () -> {
+//
+//                };
+//                break;
+//            default:
+//                System.out.println("Invalid split payment type");
+//                return;
+//        }
+//    }
+//
+//
+//    /**
+//     * @param splitPaymentDetails this method adds the split
+//     *                            payment details into account transactions and into users
+//     *                            transactions
+//     */
+//    public static void addSplitPaymentDetails(final TreeMap<String, Account> accounts,
+//                                              final TreeMap<String, User> users, final List<String> accountsIBAN,
+//                                              final ObjectNode splitPaymentDetails) {
+//        for (String accountIBAN : accountsIBAN) {
+//            Account account = accounts.get(accountIBAN);
+//            User user = users.get(accountIBAN);
+//            user.getTransactions().add(splitPaymentDetails);
+//            account.getAccountTransaction().add(splitPaymentDetails);
+//        }
+//    }
 }

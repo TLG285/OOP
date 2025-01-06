@@ -27,6 +27,7 @@ public final class AddCommands {
                             users.get(j).getAccounts());
             if (account != null) {
                 account.addFunds(command.getAmount());
+                return;
             }
         }
     }

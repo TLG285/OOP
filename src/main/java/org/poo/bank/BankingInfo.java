@@ -1,22 +1,42 @@
 package org.poo.bank;
 
 import lombok.Getter;
+import org.poo.commands.ExchangeRate;
 import org.poo.entities.Commerciant;
 import org.poo.entities.User;
+import org.poo.fileio.ExchangeInput;
+import org.poo.payments.Payment;
+import org.poo.payments.SplitPayment;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Random;
 
 //Utility Class
 public class BankingInfo {
     @Getter
     private static ArrayList<User> users = new ArrayList<>();
     @Getter
+    private static ExchangeRate exchangeRates = new ExchangeRate();
+    @Getter
     private static HashMap<String, Commerciant> commerciants = new HashMap<>();
+    @Getter
+    private static ArrayList<Payment> payments = new ArrayList<>();
 
+    /**
+     * this method resets the bankingInfo for each test
+     */
     public static void reset() {
         users.clear();
+        exchangeRates = new ExchangeRate();
         commerciants.clear();
+        payments.clear();
+    }
+
+    /**
+     * this method initiates the exchange rate map
+     * @param exchange
+     */
+    public static void initiateExchangeRate(ExchangeInput[] exchange) {
+        exchangeRates = new ExchangeRate(exchange);
     }
 }
