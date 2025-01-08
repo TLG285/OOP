@@ -23,13 +23,11 @@ public class BusinessCommands {
     }
 
     public static void changeSpendingLimit(CommandInput input) {
-        User user = FindCommands.findUserByIBANAndUsers(input.getAccount(), BankingInfo.getUsers());
         Account account = BankingInfo.getBussinessAccounts().get(input.getAccount());
-        account.setSpendingLimit(input.getSpendingLimit());
+        account.setSpendingLimit(input.getAmount());
     }
 
     public static void changeDepositLimit(CommandInput input) {
-        User user = FindCommands.findUserByIBANAndUsers(input.getAccount(), BankingInfo.getUsers());
         Account account = BankingInfo.getBussinessAccounts().get(input.getAccount());
         account.setDepositLimit(input.getDepositLimit());
     }
@@ -43,7 +41,7 @@ public class BusinessCommands {
         outputNode.put("balance", account.getBalance());
         outputNode.put("currency", account.getCurrency());
         outputNode.put("spending limit", account.getSpendingLimit());
-        outputNode.put("deposit_limit", account.getDepositLimit());
+        outputNode.put("deposit limit", account.getDepositLimit());
         outputNode.put("statistics type", "transaction");
         ArrayNode managersArray = new ObjectMapper().createArrayNode();
         for (User user : account.getManagers()) {

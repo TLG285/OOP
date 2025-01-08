@@ -3,7 +3,10 @@ package org.poo.businessaccounts;
 import lombok.Getter;
 import lombok.Setter;
 import org.poo.bank.Account;
+import org.poo.bank.BankingInfo;
+import org.poo.commands.CreateCommands;
 import org.poo.entities.User;
+import org.poo.find.FindCommands;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -24,8 +27,18 @@ public class BusinessAccount extends Account {
         this.owners = new ArrayList<>();
         this.managers = new ArrayList<>();
         this.employees = new ArrayList<>();
-        this.spendingLimit = 500.0;
-        this.depositLimit = 500.0;
+        this.spendingLimit = getSpendingLimit(currency);
+        this.depositLimit = getDepositLimit(currency);
+    }
+
+    private double getSpendingLimit(String currency) {
+        double initValue = 500.0 * BankingInfo.getExchangeRates().findExchangeRate("RON", currency);
+        return CreateCommands.roundToTwoDecimals(initValue);
+    }
+
+    private double getDepositLimit(String currency) {
+        double initValue = 500.0 * BankingInfo.getExchangeRates().findExchangeRate("RON", currency);
+        return CreateCommands.roundToTwoDecimals(initValue);
     }
 
     @Override

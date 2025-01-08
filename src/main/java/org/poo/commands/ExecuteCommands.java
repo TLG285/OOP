@@ -79,6 +79,7 @@ public final class ExecuteCommands {
                 case "rejectSplitPayment" -> RejectSplitPayment.execute(command);
                 case "addNewBusinessAssociate" -> BusinessCommands.addNewBusinessAssociate(command);
                 case "changeSpendingLimit" -> BusinessCommands.changeSpendingLimit(command);
+                case "changeDepositLimit" -> BusinessCommands.changeDepositLimit(command);
                 case "businessReport" -> BusinessCommands.businessReport(command,output);
                 default ->
                         System.out.println("Unknown command: " + command.getCommand() + " timestamp: " + command.getTimestamp());
