@@ -8,6 +8,7 @@ import org.poo.bank.BankingInfo;
 import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
+import org.poo.fileio.CommerciantInput;
 import org.poo.serviceplan.Plan;
 import org.poo.serviceplan.ServicePlanFactory;
 
@@ -29,8 +30,8 @@ public final class SendMoney {
 
     public static void sendMoney(final ArrayList<User> users, final CommandInput input,
                                  final ExchangeRate exchangeRates, HashMap<String, Commerciant> commerciantInputHashMap, ArrayNode output) {
-        Account account = new Account();
-        Account receiver = new Account();
+        Account account = null;
+        Account receiver = null;
         String accountIBAN = input.getAccount();
         String receiverIBAN = input.getReceiver();
         User currentUser = new User();
@@ -47,20 +48,44 @@ public final class SendMoney {
                     receiver = ac;
                 }
             }
-
         }
         //iteram prin useri si cautam user-ul care are alias-ul corespunzator in cazul in
         //care account sau receiver nu a fost gasit
-        if (account.getCurrency() == null || receiver.getCurrency() == null) {
+        if (account == null || receiver == null ) {
             ObjectNode sendMoney = new ObjectMapper().createObjectNode();
             sendMoney.put("command", "sendMoney");
             ObjectNode outputDetails = new ObjectMapper().createObjectNode();
-            outputDetails.put("description", "Commerciant not found");
+            outputDetails.put("description", "User not found");
             outputDetails.put("timestamp", input.getTimestamp());
             sendMoney.put("output", outputDetails);
             sendMoney.put("timestamp", input.getTimestamp());
             output.add(sendMoney);
             return;
+        }
+
+        Commerciant commerciantReceiver = null;
+        if(receiver.getCurrency() == null){
+            for(String Key : BankingInfo.getCommerciants().keySet()) {
+                Commerciant commerciant = BankingInfo.getCommerciants().get(Key);
+                if(commerciant.getAccount().equals(receiverIBAN)) {
+                    commerciantReceiver = commerciant;
+                    break;
+                }
+            }
+            if(commerciantReceiver == null) {
+                ObjectNode sendMoney = new ObjectMapper().createObjectNode();
+                sendMoney.put("command", "sendMoney");
+                ObjectNode outputDetails = new ObjectMapper().createObjectNode();
+                outputDetails.put("description", "Commerciant not found");
+                outputDetails.put("timestamp", input.getTimestamp());
+                sendMoney.put("output", outputDetails);
+                sendMoney.put("timestamp", input.getTimestamp());
+                output.add(sendMoney);
+                return;
+            }
+        }
+        if(commerciantReceiver != null) {
+            System.out.println("exista comerciant");
         }
         double conversionRate =
                 exchangeRates.findExchangeRate(account.getCurrency(), receiver.getCurrency());
@@ -69,12 +94,12 @@ public final class SendMoney {
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode sendInfo = mapper.createObjectNode();
         ObjectNode receiveInfo = mapper.createObjectNode();
-        if (account.getBalance() - input.getAmount() >= 0) {
-            Plan currentPlan = ServicePlanFactory.createPlan(currentUser.getCurrentPlanType());
-            assert currentPlan != null;
-            double amountInRon = input.getAmount() * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
-            double commisionRate = currentPlan.getCommision(amountInRon);
-            double commision = conversionAmount * commisionRate;
+        Plan currentPlan = ServicePlanFactory.createPlan(currentUser.getCurrentPlanType());
+        assert currentPlan != null;
+        double amountInRon = input.getAmount() * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
+        double commisionRate = currentPlan.getCommision(amountInRon);
+        double commision = conversionAmount * commisionRate;
+        if (account.getBalance() - input.getAmount() - commision >= 0) {
             account.removeFunds(input.getAmount() + commision);
             receiver.addFunds(conversionAmount);
             if (account.getIban().equals(accountIBAN)) {

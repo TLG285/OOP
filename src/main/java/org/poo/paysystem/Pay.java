@@ -55,7 +55,7 @@ public final class Pay {
                             >= account.getMinBalance() && !card.isFrozen()) {
                         Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
                         assert currentPlan != null;
-                        double amountInRon = commandInput.getAmount() * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
+                        double amountInRon = commandInput.getAmount() * exchangeRates.findExchangeRate(commandInput.getCurrency(), "RON");
                         double commisionRate = currentPlan.getCommision(amountInRon);
                         double commision = exchangedAmount * commisionRate;
                         account.removeFunds(exchangedAmount + commision);

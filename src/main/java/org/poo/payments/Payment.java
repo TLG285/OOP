@@ -15,7 +15,7 @@ public class Payment {
     private String type;
     private String currency;
     private List<String> accounts;
-    private List<String> initialAccounts;
+    private List<String> accountsCopy;
     private String splitPayment;
     Double amount;
     List<Double> amounts;
@@ -26,7 +26,7 @@ public class Payment {
         this.type = input.getSplitPaymentType();
         this.currency = input.getCurrency();
         this.accounts = new ArrayList<>(input.getAccounts());
-        this.initialAccounts = new ArrayList<>(input.getAccounts());
+        this.accountsCopy = new ArrayList<>(input.getAccounts());
         this.splitPayment = strategy;
         this.amount = input.getAmount();
         this.amounts = input.getAmountForUsers();

@@ -55,32 +55,61 @@ public class SplitPayment {
             List<String> accountsIBAN = input.getAccounts();
             TreeMap<String, User> usersMap = mapUsers(accountsIBAN, users);
             TreeMap<String, Account> accountsMap = mapAccounts(accountsIBAN, users);
+            // verificam daca este un cont care nu poate sa efectueze plata,
+            // daca are balanta prea mica returnam o eroare la out
             for (String accountIBAN : accountsIBAN) {
                 Account account = accountsMap.get(accountIBAN);
                 User user = usersMap.get(accountIBAN);
-
                 double rate = exchangeRates.findExchangeRate(input.getCurrency(), account.getCurrency());
                 double forEachExchanged = forEachAmount * rate;
-
-                if (account.getBalance() < forEachExchanged) {
-                    handleInsufficientFunds(input, accountIBAN, accountsIBAN);
-                    return;
-                }
-
                 Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
                 double amountInRon = input.getAmount() * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
                 double commissionRate = currentPlan.getCommision(amountInRon);
                 double commission = forEachExchanged * commissionRate;
+                if (account.getBalance() < forEachExchanged + commission) {
+                    handleInsufficientFunds(input, account.getIban(), forEachAmount);
+                    return;
+                }
+            }
 
+            for (String accountIBAN : accountsIBAN) {
+                Account account = accountsMap.get(accountIBAN);
+                User user = usersMap.get(accountIBAN);
+                double rate = exchangeRates.findExchangeRate(input.getCurrency(), account.getCurrency());
+                double forEachExchanged = forEachAmount * rate;
+                Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
+                double amountInRon = input.getAmount() * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
+                double commissionRate = currentPlan.getCommision(amountInRon);
+                double commission = forEachExchanged * commissionRate;
                 account.removeFunds(forEachExchanged + commission);
                 recordTransaction(input);
             }
         }
 
 
-        private void handleInsufficientFunds(Payment input, String accountIBAN, List<String> accountsIBAN) {
+        private void handleInsufficientFunds(Payment input, String problemIBAN, Double amount) {
             // Logică pentru gestionarea fondurilor insuficiente
-            System.out.println("Fonduri insuficiente pentru split payment");
+            ObjectNode splitPaymentDescription = new ObjectMapper().createObjectNode();
+            splitPaymentDescription.put("amount", amount);
+            splitPaymentDescription.put("currency", input.getCurrency());
+            splitPaymentDescription.put("description", "Split payment of " + String.format("%.2f", input.getAmount()) + " " + input.getCurrency());
+            splitPaymentDescription.put("error", "Account " + problemIBAN + " has insufficient funds for a split payment.");
+            ArrayNode accountsList = new ObjectMapper().createArrayNode();
+            for (String accountIBAN : input.getAccounts()) {
+                accountsList.add(accountIBAN);
+            }
+            splitPaymentDescription.put("involvedAccounts", accountsList);
+            splitPaymentDescription.put("splitPaymentType", input.getType());
+            splitPaymentDescription.put("timestamp", input.getTimestamp());
+            for (String IBAN : input.getAccounts()) {
+                User user = FindCommands.findUserByIBANAndUsers(IBAN, BankingInfo.getUsers());
+                assert user != null;
+                Account account = FindCommands.findAccountByIBANAndUser(IBAN, user.getAccounts());
+                user.getTransactions().add(splitPaymentDescription);
+                account.getAccountTransaction().add(splitPaymentDescription);
+                user.setTransactions(SortCommands.sortJsonByTimestamp(user.getTransactions()));
+                account.setAccountTransaction(SortCommands.sortJsonByTimestamp(account.getAccountTransaction()));
+            }
         }
 
         private void recordTransaction(Payment input) {
@@ -98,6 +127,8 @@ public class SplitPayment {
                 Account account = FindCommands.findAccountByIBANAndUser(IBAN, user.getAccounts());
                 user.getTransactions().add(splitPaymentDescription);
                 account.getAccountTransaction().add(splitPaymentDescription);
+                user.setTransactions(SortCommands.sortJsonByTimestamp(user.getTransactions()));
+                account.setAccountTransaction(SortCommands.sortJsonByTimestamp(account.getAccountTransaction()));
             }
 
         }
@@ -109,9 +140,9 @@ public class SplitPayment {
             // Logică pentru custom split payment
             ExchangeRate exchangeRates = BankingInfo.getExchangeRates();
             ArrayList<User> users = BankingInfo.getUsers();
-            HashMap<String, Double> customSplitPayments = getCustomSplitHashMap(input.getInitialAccounts(), input.getAmounts());
+            HashMap<String, Double> customSplitPayments = getCustomSplitHashMap(input.getAccounts(), input.getAmounts());
             String fromCurrency = input.getCurrency();
-            List<String> accountsIBAN = input.getInitialAccounts();
+            List<String> accountsIBAN = input.getAccounts();
             TreeMap<String, User> usersMap = mapUsers(accountsIBAN, users);
             TreeMap<String, Account> accountsMap = mapAccounts(accountsIBAN, users);
             for (String accountIBAN : accountsIBAN) {
@@ -125,9 +156,20 @@ public class SplitPayment {
                 double commissionRate = currentPlan.getCommision(amountInRon);
                 double commission = accountExchangedAmount * commissionRate;
                 if (account.getBalance() < accountExchangedAmount + commission) {
-                    handleInsufficientFunds(input, accountIBAN, accountsIBAN);
+                    handleInsufficientFunds(input, account.getIban());
                     return;
                 }
+            }
+            for (String accountIBAN : accountsIBAN) {
+                Double amount = customSplitPayments.get(accountIBAN);
+                Account account = accountsMap.get(accountIBAN);
+                User user = usersMap.get(accountIBAN);
+                Double rate = exchangeRates.findExchangeRate(fromCurrency, account.getCurrency());
+                Double accountExchangedAmount = amount * rate;
+                Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
+                double amountInRon = amount * exchangeRates.findExchangeRate(input.getCurrency(), "RON");
+                double commissionRate = currentPlan.getCommision(amountInRon);
+                double commission = accountExchangedAmount * commissionRate;
                 account.removeFunds(accountExchangedAmount + commission);
             }
             recordTransaction(input);
@@ -141,13 +183,45 @@ public class SplitPayment {
             return customSplitHashMap;
         }
 
-        private void handleInsufficientFunds(Payment input, String accountIBAN, List<String> accountsIBAN) {
+        private void handleInsufficientFunds(Payment input, String problemIBAN) {
             // Logică pentru gestionarea fondurilor insuficiente
-            System.out.println("Fonduri insuficiente pentru split payment");
+            if (input == null) {
+                return;
+            }
+            ObjectNode splitPaymentDescription = new ObjectMapper().createObjectNode();
+            ArrayNode amountForUsers = new ObjectMapper().createArrayNode();
+            for (Double amount : input.getAmounts()) {
+                amountForUsers.add(amount);
+            }
+            splitPaymentDescription.put("amountForUsers", amountForUsers);
+            splitPaymentDescription.put("currency", input.getCurrency());
+            splitPaymentDescription.put("description", "Split payment of " + String.format("%.2f", input.getAmount()) + " " + input.getCurrency());
+            splitPaymentDescription.put("error", "Account " + problemIBAN + " has insufficient funds for a split payment.");
+            ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
+            for (String accountIBAN : input.getAccounts()) {
+                involvedAccounts.add(accountIBAN);
+            }
+            splitPaymentDescription.put("involvedAccounts", involvedAccounts);
+
+            splitPaymentDescription.put("splitPaymentType", input.getType());
+            splitPaymentDescription.put("timestamp", input.getTimestamp());
+            for (String IBAN : input.getAccounts()) {
+                User user = FindCommands.findUserByIBANAndUsers(IBAN, BankingInfo.getUsers());
+                assert user != null;
+                Account account = FindCommands.findAccountByIBANAndUser(IBAN, user.getAccounts());
+                user.getTransactions().add(splitPaymentDescription);
+                account.getAccountTransaction().add(splitPaymentDescription);
+                user.setTransactions(SortCommands.sortJsonByTimestamp(user.getTransactions()));
+                account.setAccountTransaction(SortCommands.sortJsonByTimestamp(account.getAccountTransaction()));
+
+            }
         }
 
         private void recordTransaction(Payment input) {
             // Înregistrarea tranzacției în cont și pentru utilizator
+            if (input == null) {
+                return;
+            }
             ObjectNode splitPaymentDescription = new ObjectMapper().createObjectNode();
             ArrayNode amountForUsers = new ObjectMapper().createArrayNode();
             for (Double amount : input.getAmounts()) {
@@ -157,21 +231,21 @@ public class SplitPayment {
             splitPaymentDescription.put("currency", input.getCurrency());
             splitPaymentDescription.put("description", "Split payment of " + String.format("%.2f", input.getAmount()) + " RON");
             ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
-            for (String accountIBAN : input.getInitialAccounts()) {
+            for (String accountIBAN : input.getAccounts()) {
                 involvedAccounts.add(accountIBAN);
             }
             splitPaymentDescription.put("involvedAccounts", involvedAccounts);
 
             splitPaymentDescription.put("splitPaymentType", input.getType());
             splitPaymentDescription.put("timestamp", input.getTimestamp());
-            for (String IBAN : input.getInitialAccounts()) {
+            for (String IBAN : input.getAccounts()) {
                 User user = FindCommands.findUserByIBANAndUsers(IBAN, BankingInfo.getUsers());
                 assert user != null;
                 Account account = FindCommands.findAccountByIBANAndUser(IBAN, user.getAccounts());
                 user.getTransactions().add(splitPaymentDescription);
                 account.getAccountTransaction().add(splitPaymentDescription);
                 user.setTransactions(SortCommands.sortJsonByTimestamp(user.getTransactions()));
-                account.setAccountTransaction( SortCommands.sortJsonByTimestamp(account.getAccountTransaction()));
+                account.setAccountTransaction(SortCommands.sortJsonByTimestamp(account.getAccountTransaction()));
 
             }
         }
@@ -190,8 +264,12 @@ public class SplitPayment {
             switch (type) {
                 case "equal":
                     new EqualSplitPayment().execute(payment);
+                    break;
                 case "custom":
                     new CustomSplitPayment().execute(payment);
+                    break;
+                default:
+                    System.out.println("Unknown split payment type: " + type);
             }
         }
     }

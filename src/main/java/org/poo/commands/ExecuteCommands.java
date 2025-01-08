@@ -51,7 +51,7 @@ public final class ExecuteCommands {
         for (int i = 0; i < commands.length; i++) {
             // Route command to its specific handler method
             CommandInput command = commands[i];
-            if (command.getTimestamp() == 8) {
+            if (command.getTimestamp() == 163) {
                 System.out.println("ceva");
             }
             switch (command.getCommand()) {
@@ -182,7 +182,7 @@ public final class ExecuteCommands {
             if (command.getAccountType().equals("savings")) {
                 newAccount = new SavingsAccount(command.getCurrency(), command.getTimestamp(), command.getInterestRate());
             } else if (command.getAccountType().equals("business")) {
-                newAccount = new BusinessAccount();
+                newAccount = new BusinessAccount(command.getCurrency(), command.getTimestamp(), command.getInterestRate());
             } else if (command.getAccountType().equals("classic")) {
                 newAccount = new Account(command.getCurrency(), command.getTimestamp(), command.getInterestRate());
             }
@@ -211,7 +211,7 @@ public final class ExecuteCommands {
                                          final ExchangeRate exchangeRates) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         Commerciant commerciant = commerciants.get(command.getCommerciant());
-        if (user != null) {
+        if (user != null && command.getAmount() > 0 ) {
             Pay.payOnline(user, commerciant, command, output, exchangeRates);
         }
     }
@@ -352,9 +352,14 @@ public final class ExecuteCommands {
     private static void executeCashWithdraw(CommandInput command, ArrayList<User> users, ArrayNode output, ExchangeRate exchangeRates) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         if (user == null) {
-            ObjectNode descrption = new ObjectMapper().createObjectNode();
-            descrption.put("description", "User not found");
-            output.add(descrption);
+            ObjectNode description = new ObjectMapper().createObjectNode();
+            description.put("command", "cashWithdrawal");
+            ObjectNode outputNode = new ObjectMapper().createObjectNode();
+            outputNode.put("description", "User not found");
+            outputNode.put("timestamp", command.getTimestamp());
+            description.put("output", outputNode);
+            description.put("timestamp", command.getTimestamp());
+            output.add(description);
             return;
         }
         Account account = FindCommands.findAccountByCardNumber(command.getCardNumber(), user.getAccounts());
@@ -374,15 +379,21 @@ public final class ExecuteCommands {
         //in valuta contului curent
         double rate = exchangeRates.findExchangeRate("RON", account.getCurrency());
         double convert = command.getAmount() * rate;
+        ObjectNode descrption = new ObjectMapper().createObjectNode();
         if (account.getBalance() >= convert) {
             Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
             assert currentPlan != null;
             double commisionRate = currentPlan.getCommision(command.getAmount());
             double commision = convert * commisionRate;
             account.removeFunds(convert + commision);
-            ObjectNode descrption = new ObjectMapper().createObjectNode();
+
             descrption.put("amount", command.getAmount());
             descrption.put("description", "Cash withdrawal of " + command.getAmount());
+            descrption.put("timestamp", command.getTimestamp());
+            user.getTransactions().add(descrption);
+            account.getAccountTransaction().add(descrption);
+        } else {
+            descrption.put("description", "Insufficient funds");
             descrption.put("timestamp", command.getTimestamp());
             user.getTransactions().add(descrption);
             account.getAccountTransaction().add(descrption);
