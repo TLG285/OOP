@@ -33,7 +33,7 @@ public class AcceptSplitPayment {
 
             //            for (String accountIBAN : payment.getAccounts()) {
 //                User user = FindCommands.findUserByEmail(input.getEmail(), users);
-//                Account account = FindCommands.findAccountByIBANAndUser(accountIBAN, user.getAccounts());
+//                Account account = FindCommands.findAccountByIBANAndAccounts(accountIBAN, user.getAccounts());
 //                if(account == null) {
 //                   break;
 //                }

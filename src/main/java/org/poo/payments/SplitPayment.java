@@ -104,7 +104,7 @@ public class SplitPayment {
             for (String IBAN : input.getAccounts()) {
                 User user = FindCommands.findUserByIBANAndUsers(IBAN, BankingInfo.getUsers());
                 assert user != null;
-                Account account = FindCommands.findAccountByIBANAndUser(IBAN, user.getAccounts());
+                Account account = FindCommands.findAccountByIBANAndAccounts(IBAN, user.getAccounts());
                 user.getTransactions().add(splitPaymentDescription);
                 account.getAccountTransaction().add(splitPaymentDescription);
                 user.setTransactions(SortCommands.sortJsonByTimestamp(user.getTransactions()));
@@ -124,7 +124,7 @@ public class SplitPayment {
             for (String IBAN : input.getAccounts()) {
                 User user = FindCommands.findUserByIBANAndUsers(IBAN, BankingInfo.getUsers());
                 assert user != null;
-                Account account = FindCommands.findAccountByIBANAndUser(IBAN, user.getAccounts());
+                Account account = FindCommands.findAccountByIBANAndAccounts(IBAN, user.getAccounts());
                 user.getTransactions().add(splitPaymentDescription);
                 account.getAccountTransaction().add(splitPaymentDescription);
                 user.setTransactions(SortCommands.sortJsonByTimestamp(user.getTransactions()));
@@ -208,7 +208,7 @@ public class SplitPayment {
             for (String IBAN : input.getAccounts()) {
                 User user = FindCommands.findUserByIBANAndUsers(IBAN, BankingInfo.getUsers());
                 assert user != null;
-                Account account = FindCommands.findAccountByIBANAndUser(IBAN, user.getAccounts());
+                Account account = FindCommands.findAccountByIBANAndAccounts(IBAN, user.getAccounts());
                 user.getTransactions().add(splitPaymentDescription);
                 account.getAccountTransaction().add(splitPaymentDescription);
                 user.setTransactions(SortCommands.sortJsonByTimestamp(user.getTransactions()));
@@ -241,7 +241,7 @@ public class SplitPayment {
             for (String IBAN : input.getAccounts()) {
                 User user = FindCommands.findUserByIBANAndUsers(IBAN, BankingInfo.getUsers());
                 assert user != null;
-                Account account = FindCommands.findAccountByIBANAndUser(IBAN, user.getAccounts());
+                Account account = FindCommands.findAccountByIBANAndAccounts(IBAN, user.getAccounts());
                 user.getTransactions().add(splitPaymentDescription);
                 account.getAccountTransaction().add(splitPaymentDescription);
                 user.setTransactions(SortCommands.sortJsonByTimestamp(user.getTransactions()));

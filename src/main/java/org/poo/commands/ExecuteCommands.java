@@ -3,10 +3,9 @@ package org.poo.commands;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import org.poo.bank.Account;
-import org.poo.bank.BankingInfo;
-import org.poo.bank.BusinessAccount;
-import org.poo.bank.SavingsAccount;
+import org.poo.bank.*;
+import org.poo.businessaccounts.BusinessAccount;
+import org.poo.businessaccounts.BusinessCommands;
 import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
@@ -51,7 +50,7 @@ public final class ExecuteCommands {
         for (int i = 0; i < commands.length; i++) {
             // Route command to its specific handler method
             CommandInput command = commands[i];
-            if (command.getTimestamp() == 163) {
+            if (command.getTimestamp() == 87) {
                 System.out.println("ceva");
             }
             switch (command.getCommand()) {
@@ -78,6 +77,9 @@ public final class ExecuteCommands {
                 case "cashWithdrawal" -> executeCashWithdraw(command, users, output, exchangeRates);
                 case "acceptSplitPayment" -> AcceptSplitPayment.execute(command);
                 case "rejectSplitPayment" -> RejectSplitPayment.execute(command);
+                case "addNewBusinessAssociate" -> BusinessCommands.addNewBusinessAssociate(command);
+                case "changeSpendingLimit" -> BusinessCommands.changeSpendingLimit(command);
+                case "businessReport" -> BusinessCommands.businessReport(command,output);
                 default ->
                         System.out.println("Unknown command: " + command.getCommand() + " timestamp: " + command.getTimestamp());
             }
@@ -137,7 +139,7 @@ public final class ExecuteCommands {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         assert user != null;
         Account account =
-                FindCommands.findAccountByIBANAndUser(command.getAccount(),
+                FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
                         user.getAccounts());
         assert account != null;
         account.setAlias(command.getAlias());
@@ -178,13 +180,10 @@ public final class ExecuteCommands {
                                           final CommandInput command) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         if (user != null) {
-            Account newAccount = null;
-            if (command.getAccountType().equals("savings")) {
-                newAccount = new SavingsAccount(command.getCurrency(), command.getTimestamp(), command.getInterestRate());
-            } else if (command.getAccountType().equals("business")) {
-                newAccount = new BusinessAccount(command.getCurrency(), command.getTimestamp(), command.getInterestRate());
-            } else if (command.getAccountType().equals("classic")) {
-                newAccount = new Account(command.getCurrency(), command.getTimestamp(), command.getInterestRate());
+            Account newAccount = AccountFactory.createAccount(command.getAccountType(), command.getCurrency(), command.getTimestamp(), command.getInterestRate());
+            if (newAccount.getClass().equals(BusinessAccount.class)) {
+                BankingInfo.getBussinessAccounts().put(newAccount.getIban(), newAccount);
+                newAccount.getOwners().add(user);
             }
             user.addAccount(newAccount);
             ObjectNode transactionMapper = new ObjectMapper().createObjectNode();
@@ -211,7 +210,7 @@ public final class ExecuteCommands {
                                          final ExchangeRate exchangeRates) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         Commerciant commerciant = commerciants.get(command.getCommerciant());
-        if (user != null && command.getAmount() > 0 ) {
+        if (user != null && command.getAmount() > 0) {
             Pay.payOnline(user, commerciant, command, output, exchangeRates);
         }
     }
@@ -232,7 +231,7 @@ public final class ExecuteCommands {
         }
 
         Account account =
-                FindCommands.findAccountByIBANAndUser(command.getAccount(),
+                FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
                         user.getAccounts());
         if (account == null) {
             report.put("command", command.getCommand());
@@ -271,7 +270,7 @@ public final class ExecuteCommands {
             report.put("timestamp", command.getTimestamp());
             return report;
         }
-        Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(),
+        Account account = FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
                 user.getAccounts());
         if (account == null) {
             report.put("command", command.getCommand());
@@ -311,7 +310,7 @@ public final class ExecuteCommands {
     private static void executeWithdrawSavings(CommandInput command, ArrayList<User> users, final ArrayNode output, ExchangeRate exchangeRate) {
         final int MIN_AGE = 21;
         User user = FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
-        Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
+        Account account = FindCommands.findAccountByIBANAndAccounts(command.getAccount(), user.getAccounts());
         Account beneficiaryAccount = FindCommands.findFirstAccountByCurrency(command.getCurrency(), user.getAccounts());
         Double amount = command.getAmount();
         if (!account.getType().equals("savings")) {

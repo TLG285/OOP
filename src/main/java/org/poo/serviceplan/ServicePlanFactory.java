@@ -6,7 +6,6 @@ public class ServicePlanFactory {
     public enum PlanType {
         standard, student, silver, gold
     }
-
     public static Plan createPlan(PlanType type) {
         switch (type) {
             case standard:

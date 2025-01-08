@@ -15,8 +15,6 @@ import org.poo.find.FindCommands;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
-import java.util.TreeMap;
 
 public final class CreateCommands {
     private static final double MAX_TRANSACTION_LIMIT = 1e8;
@@ -40,7 +38,7 @@ public final class CreateCommands {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         if (user != null) {
             Account account =
-                    FindCommands.findAccountByIBANAndUser(command.getAccount(),
+                    FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
                             user.getAccounts());
             Card newCard = new Card();
             assert account != null;
@@ -70,7 +68,7 @@ public final class CreateCommands {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         assert user != null;
         Account account =
-                FindCommands.findAccountByIBANAndUser(command.getAccount(),
+                FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
                         user.getAccounts());
         OneTimeCard newOneTimeCard = new OneTimeCard();
         if (account != null) {

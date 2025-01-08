@@ -4,7 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import lombok.Getter;
 import lombok.Setter;
-import org.poo.serviceplan.ServicePlanFactory;
+import org.poo.businessaccounts.BusinessVisitor;
+import org.poo.entities.User;
 import org.poo.utils.Utils;
 
 import java.util.ArrayList;
@@ -93,6 +94,42 @@ public class Account {
      */
     public void removeFunds(final double funds) {
         this.balance = Math.round((this.balance - funds) * 1000.0) / 1000.0;
+    }
+
+
+
+    public double getSpendingLimit() {
+        return 0;
+    }
+
+    public double getDepositLimit() {
+        return 0;
+    }
+
+    public void setSpendingLimit(double spendingLimit) {
+        return;
+    }
+
+    public void setDepositLimit(double spendingLimit) {
+        return;
+    }
+
+    public ArrayList<User> getEmployees() {
+        return null;
+    }
+    public ArrayList<User> getManagers() {
+        return null;
+    }
+    public ArrayList<User> getOwners() {
+        return null;
+    }
+
+    public void addUser(User user, String role) {
+        return;
+    }
+
+    public void accept(BusinessVisitor.BusinessAccountVisitor visitor) {
+        return;
     }
 
     public String getType() {

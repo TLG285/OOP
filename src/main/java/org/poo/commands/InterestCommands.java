@@ -29,7 +29,7 @@ public final class InterestCommands {
         User user =
                 FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
         Account account =
-                FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
+                FindCommands.findAccountByIBANAndAccounts(command.getAccount(), user.getAccounts());
         ObjectNode report = new ObjectMapper().createObjectNode();
         if (account == null) {
             return null;
@@ -66,7 +66,7 @@ public final class InterestCommands {
         User user =
                 FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
         Account account =
-                FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
+                FindCommands.findAccountByIBANAndAccounts(command.getAccount(), user.getAccounts());
         ObjectNode report = new ObjectMapper().createObjectNode();
         if (account == null) {
             System.out.println("nu exista cont pt interestRate");

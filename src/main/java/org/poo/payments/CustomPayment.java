@@ -14,6 +14,5 @@ public class CustomPayment extends Payment {
     public CustomPayment(CommandInput input, String strategy) {
         super(input, strategy);
         this.amounts = input.getAmountForUsers();
-
     }
 }

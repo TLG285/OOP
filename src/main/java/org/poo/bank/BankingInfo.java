@@ -8,6 +8,7 @@ import org.poo.fileio.ExchangeInput;
 import org.poo.payments.Payment;
 import org.poo.payments.SplitPayment;
 
+import javax.swing.plaf.nimbus.NimbusStyle;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -21,6 +22,8 @@ public class BankingInfo {
     private static HashMap<String, Commerciant> commerciants = new HashMap<>();
     @Getter
     private static ArrayList<Payment> payments = new ArrayList<>();
+    @Getter
+    private static HashMap<String, Account> bussinessAccounts = new HashMap<>();
 
     /**
      * this method resets the bankingInfo for each test
@@ -34,6 +37,7 @@ public class BankingInfo {
 
     /**
      * this method initiates the exchange rate map
+     *
      * @param exchange
      */
     public static void initiateExchangeRate(ExchangeInput[] exchange) {

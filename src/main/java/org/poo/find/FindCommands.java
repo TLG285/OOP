@@ -31,12 +31,12 @@ public final class FindCommands {
      * Finds an account by its iban.
      *
      * @param iban     the iban of the account to find
-     * @param accounts the list of accounts to search in
+     * @param accounts the list of accounts of a certain user
      * @return the account with the specified iban, or null if not found
      */
 
-    public static Account findAccountByIBANAndUser(final String iban,
-                                                   final ArrayList<Account> accounts) {
+    public static Account findAccountByIBANAndAccounts(final String iban,
+                                                       final ArrayList<Account> accounts) {
         for (Account account : accounts) {
             if (account.getIban().equals(iban)) {
                 return account;

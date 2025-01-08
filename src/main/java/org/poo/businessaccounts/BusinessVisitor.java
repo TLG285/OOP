@@ -1,17 +1,23 @@
-package org.poo.bank;
+package org.poo.businessaccounts;
 
 public class BusinessVisitor {
     public interface BusinessAccountVisitor {
         void visit(BusinessAccount businessAccount);
+
         void visit(Owner owner);
+
         void visit(Manager manager);
+
         void visit(Employee employee);
     }
+
     public interface BusinessUser {
         void accept(BusinessAccountVisitor visitor);
+
         String getEmail();
     }
-    public class Owner implements BusinessUser {
+
+    public static class Owner implements BusinessUser {
         private String email;
 
         public Owner(String email) {
@@ -28,7 +34,8 @@ public class BusinessVisitor {
             return email;
         }
     }
-    public class Manager implements BusinessUser {
+
+    public static class Manager implements BusinessUser {
         private String email;
 
         public Manager(String email) {
@@ -45,7 +52,8 @@ public class BusinessVisitor {
             return email;
         }
     }
-    public class Employee implements BusinessUser {
+
+    public static class Employee implements BusinessUser {
         private String email;
         private double spendingLimit;
 
@@ -72,6 +80,7 @@ public class BusinessVisitor {
             this.spendingLimit = spendingLimit;
         }
     }
+
     public class BusinessAccountOperations implements BusinessAccountVisitor {
 
         @Override
@@ -94,7 +103,6 @@ public class BusinessVisitor {
             System.out.println("Employee " + employee.getEmail() + " has a spending limit of " + employee.getSpendingLimit());
         }
     }
-
 
 
 }

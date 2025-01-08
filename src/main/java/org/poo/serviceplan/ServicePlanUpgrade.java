@@ -18,7 +18,7 @@ public class ServicePlanUpgrade {
 
     public static void Upgrade(CommandInput command, ArrayList<User> users, final ArrayNode output, ExchangeRate exchangeRate) {
         User user = FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
-        Account account = FindCommands.findAccountByIBANAndUser(command.getAccount(), user.getAccounts());
+        Account account = FindCommands.findAccountByIBANAndAccounts(command.getAccount(), user.getAccounts());
         String newPlan = command.getNewPlanType();
         switch (newPlan) {
             case "silver" -> handleSilverCase(user, account, exchangeRate, command.getTimestamp());

@@ -23,7 +23,7 @@ public final class AddCommands {
                              final ArrayList<User> users) {
         for (int j = 0; j < users.size(); j++) {
             Account account =
-                    FindCommands.findAccountByIBANAndUser(command.getAccount(),
+                    FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
                             users.get(j).getAccounts());
             if (account != null) {
                 account.addFunds(command.getAmount());
