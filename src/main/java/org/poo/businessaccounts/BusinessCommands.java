@@ -22,14 +22,27 @@ public class BusinessCommands {
 
     }
 
-    public static void changeSpendingLimit(CommandInput input) {
+    public static void changeSpendingLimit(CommandInput input, ArrayNode output) {
         Account account = BankingInfo.getBussinessAccounts().get(input.getAccount());
-        account.setSpendingLimit(input.getAmount());
+        User owner = account.getOwner();
+        if (owner.getEmail().equals(input.getEmail())) {
+            account.setSpendingLimit(input.getAmount());
+        } else {
+            ObjectNode spendingNode = new ObjectMapper().createObjectNode();
+            spendingNode.put("command", input.getCommand());
+            ObjectNode outputNode = new ObjectMapper().createObjectNode();
+            outputNode.put("timestamp", input.getTimestamp());
+            outputNode.put("description", "You must be owner in order to change spending limit.");
+            spendingNode.put("output", outputNode);
+            spendingNode.put("timestamp", input.getTimestamp());
+            output.add(spendingNode);
+
+        }
     }
 
     public static void changeDepositLimit(CommandInput input) {
         Account account = BankingInfo.getBussinessAccounts().get(input.getAccount());
-        account.setDepositLimit(input.getDepositLimit());
+        account.setDepositLimit(input.getAmount());
     }
 
     public static void businessReport(CommandInput input, ArrayNode output) {
@@ -44,11 +57,15 @@ public class BusinessCommands {
         outputNode.put("deposit limit", account.getDepositLimit());
         outputNode.put("statistics type", "transaction");
         ArrayNode managersArray = new ObjectMapper().createArrayNode();
+        double totalSpent = 0.0;
+        double totalDeposit = 0.0;
         for (User user : account.getManagers()) {
             ObjectNode managerNode = new ObjectMapper().createObjectNode();
             managerNode.put("username", user.getLastName() + " " + user.getFirstName());
-            managerNode.put("spent", "nu am implementat inca");
-            managerNode.put("deposited", "nu am implementat inca");
+            managerNode.put("spent", account.getAccountSpending(user.getEmail()));
+            totalSpent += account.getAccountSpending(user.getEmail());
+            managerNode.put("deposited", account.getAccountDeposit(user.getEmail()));
+            totalDeposit += account.getAccountDeposit(user.getEmail());
             managersArray.add(managerNode);
         }
         outputNode.put("managers", managersArray);
@@ -56,13 +73,13 @@ public class BusinessCommands {
         for (User user : account.getEmployees()) {
             ObjectNode managerNode = new ObjectMapper().createObjectNode();
             managerNode.put("username", user.getLastName() + " " + user.getFirstName());
-            managerNode.put("spent", "nu am implementat inca");
-            managerNode.put("deposited", "nu am implementat inca");
+            managerNode.put("spent", user.getBusinessSpent());
+            managerNode.put("deposited", user.getBusinessDeposited());
             employeesArray.add(managerNode);
         }
         outputNode.put("employees", employeesArray);
-        outputNode.put("total spent", "idk");
-        outputNode.put("total deposited", "idk");
+        outputNode.put("total spent", totalSpent);
+        outputNode.put("total deposited", totalDeposit);
         businessReportNode.put("output", outputNode);
         businessReportNode.put("command", input.getCommand());
         businessReportNode.put("timestamp", input.getTimestamp());

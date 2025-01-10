@@ -5,11 +5,13 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import lombok.Getter;
 import lombok.Setter;
 import org.poo.businessaccounts.BusinessVisitor;
+import org.poo.commands.CreateCommands;
 import org.poo.entities.User;
 import org.poo.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Optional;
 
 @Getter
 @Setter
@@ -26,6 +28,7 @@ public class Account {
     private ArrayNode accountTransaction;
     private HashMap<String, ArrayList<Double>> discounts;
     private Double totalSpentSum;
+    private ArrayNode transactions;
 
     public Account() {
     }
@@ -44,10 +47,30 @@ public class Account {
         this.timestamp = timestamp;
         this.alias = "nu_e_setat";
         this.minBalance = 0.0;
+        ObjectMapper mapper = new ObjectMapper();
+        transactions = mapper.createArrayNode();
         this.interestRate = interestRate;
         this.accountTransaction = new ObjectMapper().createArrayNode();
         this.discounts = new HashMap<>();
         totalSpentSum = 0.0;
+    }
+
+    /**
+     * function which returns the number of transactions
+     *
+     * @return
+     */
+    public Integer getNoOfTransactions(String type) {
+        return CreateCommands.createTransactionsNumber(transactions, type);
+    }
+
+    /**
+     * function which returns the spent amount sum
+     *
+     * @return
+     */
+    public double getSpendingThreshold() {
+        return CreateCommands.createTransactionsAmountSum(transactions);
     }
 
     /**
@@ -96,7 +119,25 @@ public class Account {
         this.balance = Math.round((this.balance - funds) * 1000.0) / 1000.0;
     }
 
+    public HashMap<String, Double> getAccountSpendings() {
+        return null;
+    }
 
+    public HashMap<String, Double> getAccountDeposits() {
+        return null;
+    }
+
+    public double getAccountSpending(String email) {
+        return 0.0;
+    }
+
+    public double getAccountDeposit(String account) {
+        return 0.0;
+    }
+
+    public void setOwner(User owner) {
+        return;
+    }
 
     public double getSpendingLimit() {
         return 0;
@@ -117,10 +158,12 @@ public class Account {
     public ArrayList<User> getEmployees() {
         return null;
     }
+
     public ArrayList<User> getManagers() {
         return null;
     }
-    public ArrayList<User> getOwners() {
+
+    public User getOwner() {
         return null;
     }
 

@@ -1,6 +1,7 @@
 package org.poo.bank;
 
 public class OneTimeCard extends Card {
-    public OneTimeCard() {
+    public OneTimeCard(String email) {
+        super(email);
     }
 }

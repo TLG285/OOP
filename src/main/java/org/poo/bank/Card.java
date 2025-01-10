@@ -9,10 +9,11 @@ import org.poo.utils.Utils;
 public class Card {
     private String cardNumber;
     private String status;
-
-    public Card() {
+    private String email;
+    public Card(String email) {
         this.cardNumber = Utils.generateCardNumber();
         status = "active";
+        this.email = email;
     }
 
     /**

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Account;
+import org.poo.bank.BankingInfo;
 import org.poo.bank.Card;
 import org.poo.bank.OneTimeCard;
 import org.poo.cashback.CashBackFactory;
@@ -14,6 +15,7 @@ import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
 import org.poo.fileio.CommerciantInput;
+import org.poo.find.FindCommands;
 import org.poo.serviceplan.Plan;
 import org.poo.serviceplan.ServicePlanFactory;
 
@@ -61,20 +63,9 @@ public final class Pay {
                         account.removeFunds(exchangedAmount + commision);
                         ObjectNode response = new ObjectMapper().createObjectNode();
                         double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(), user, commerciant, amountInRon);
-//                        if (ValidateCashBack.applyCashBack(account.getDiscounts().get(commerciant.getType()), cashbackRate) && cashbackRate != 0.0) {
-//                            HashMap<String, ArrayList<Double>> discounts = account.getDiscounts();
-//                            if (discounts.containsKey(commerciant.getType())) {
-//                                discounts.get(commerciant.getType()).add(cashbackRate);
-//                            } else {
-//                                discounts.put(commerciant.getType(), new ArrayList<>());
-//                                discounts.get(commerciant.getType()).add(cashbackRate);
-//                            }
-//                        } else {
-//                            cashbackRate = 0.0;
-//                        }
                         double cashback = exchangedAmount * cashbackRate;
                         account.addFunds(cashback);
-                        double amount = CreateCommands.createFormatAmount(exchangedAmount);
+                        double amount = exchangedAmount;
                         response.put("timestamp", commandInput.getTimestamp());
                         response.put("description", "Card payment");
                         response.put("amount", amount);
@@ -136,4 +127,89 @@ public final class Pay {
         payError.put("timestamp", commandInput.getTimestamp());
         output.add(payError);
     }
+
+    public static void businessPayOnline(Card card, Account account, CommandInput commandInput) {
+        ExchangeRate exchangeRates = BankingInfo.getExchangeRates();
+        double rate = exchangeRates.findExchangeRate(commandInput.getCurrency(),
+                account.getCurrency());
+        User owner = account.getOwner();
+        double exchangedAmount = commandInput.getAmount() * rate;
+        if (account.getBalance() - exchangedAmount < 0) {
+            ObjectNode response = new ObjectMapper().createObjectNode();
+            response.put("timestamp", commandInput.getTimestamp());
+            response.put("description", "Insufficient funds");
+        }
+        if (account.getBalance() - exchangedAmount
+                >= account.getMinBalance() && !card.isFrozen()) {
+            Plan currentPlan = ServicePlanFactory.createPlan(owner.getCurrentPlanType());
+            assert currentPlan != null;
+            double amountInRon = commandInput.getAmount() * exchangeRates.findExchangeRate(commandInput.getCurrency(), "RON");
+            double commisionRate = currentPlan.getCommision(amountInRon);
+            double commision = exchangedAmount * commisionRate;
+            User associateUser = FindCommands.findUserByEmail(commandInput.getEmail(), BankingInfo.getUsers());
+            account.removeFunds(exchangedAmount + commision);
+            //punem valoarea in hashmap-ul pentru valori
+
+            if (account.getAccountSpendings().containsKey(commandInput.getEmail())) {
+                account.getAccountSpendings().put(commandInput.getEmail(), exchangedAmount +
+                        account.getAccountSpendings().get(commandInput.getEmail()));
+            } else {
+                account.getAccountSpendings().put(commandInput.getEmail(), exchangedAmount);
+            }
+            ObjectNode response = new ObjectMapper().createObjectNode();
+            Commerciant commerciant = BankingInfo.getCommerciants().get(commandInput.getCommerciant());
+            double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(), owner, commerciant, amountInRon);
+            double cashback = exchangedAmount * cashbackRate;
+            account.addFunds(cashback);
+            double amount = CreateCommands.createFormatAmount(exchangedAmount);
+            response.put("timestamp", commandInput.getTimestamp());
+            response.put("description", "Card payment");
+            response.put("amount", amount);
+            response.put("commerciant", commandInput.getCommerciant());
+            owner.getTransactions().add(response);
+            account.getAccountTransaction().add(response);
+            if (card.getClass().equals(OneTimeCard.class)) {
+                ObjectNode destroyCardNotify = new ObjectMapper().createObjectNode();
+                destroyCardNotify.put("account", account.getIban());
+                destroyCardNotify.put("card", card.getCardNumber());
+                destroyCardNotify.put("cardHolder", owner.getEmail());
+                destroyCardNotify.put("description", "The card has been destroyed");
+                destroyCardNotify.put("timestamp", commandInput.getTimestamp());
+                owner.getTransactions().add(destroyCardNotify);
+                account.getAccountTransaction().add(destroyCardNotify);
+                card.generateNewCard();
+                ObjectNode createCardNotify = new ObjectMapper().createObjectNode();
+                createCardNotify.put("account", account.getIban());
+                createCardNotify.put("card", card.getCardNumber());
+                createCardNotify.put("cardHolder", owner.getEmail());
+                createCardNotify.put("description", "New card created");
+                createCardNotify.put("timestamp", commandInput.getTimestamp());
+                owner.getTransactions().add(createCardNotify);
+                account.getAccountTransaction().add(createCardNotify);
+            }
+            return;
+        }
+
+        if (account.getBalance() - exchangedAmount < account.getMinBalance()) {
+            card.setStatus("frozen");
+        }
+        if (account.getMinBalance() == 0) {
+            card.setStatus("active");
+        }
+        if (card.isFrozen()) {
+            ObjectNode response = new ObjectMapper().createObjectNode();
+            response.put("timestamp", commandInput.getTimestamp());
+            response.put("description", "The card is frozen");
+            owner.getTransactions().add(response);
+            account.getAccountTransaction().add(response);
+            return;
+        }
+        //cand balanta ajunge sa fie mai mica sau egala decat cea minima
+        //dam freeze la card
+        if (card.isActive()) {
+            //tranzactia a avut succes, cardul e inca activ
+            return;
+        }
+    }
+
 }

@@ -13,6 +13,7 @@ import org.poo.fileio.CommerciantInput;
 import org.poo.fileio.ObjectInput;
 import org.poo.find.FindCommands;
 import org.poo.payments.AcceptSplitPayment;
+import org.poo.payments.Payment;
 import org.poo.payments.RejectSplitPayment;
 import org.poo.payments.SplitPayment;
 import org.poo.paysystem.Pay;
@@ -49,8 +50,10 @@ public final class ExecuteCommands {
         commerciantsHashMap.putAll(getCommerciantsFromInput(inputData));
         for (int i = 0; i < commands.length; i++) {
             // Route command to its specific handler method
+            ArrayList<Payment> payments = BankingInfo.getPayments();
             CommandInput command = commands[i];
-            if (command.getTimestamp() == 87) {
+            HashMap<String, Account> accounts = BankingInfo.getBussinessAccounts();
+            if (command.getTimestamp() == 177) {
                 System.out.println("ceva");
             }
             switch (command.getCommand()) {
@@ -62,8 +65,10 @@ public final class ExecuteCommands {
                 case "deleteAccount" -> executeDeleteAccount(users, command, output);
                 case "createOneTimeCard" -> CreateCommands.createOneTimeCard(command, users);
                 case "deleteCard" -> handleDeleteCard(users, command);
-                case "payOnline" -> executePayOnline(users, commerciantsHashMap, command, output, exchangeRates);
-                case "sendMoney" -> SendMoney.sendMoney(users, command, exchangeRates, commerciantsHashMap, output);
+                case "payOnline" ->
+                        executePayOnline(users, commerciantsHashMap, command, output, exchangeRates);
+                case "sendMoney" ->
+                        SendMoney.sendMoney(users, command, exchangeRates, commerciantsHashMap, output);
                 case "setAlias" -> handleSetAlias(users, command);
                 case "checkCardStatus" -> handleCheckCardStatus(users, command, output);
                 case "setMinimumBalance" -> handleSetMinimumBalance(users, command);
@@ -72,15 +77,17 @@ public final class ExecuteCommands {
                 case "spendingsReport" -> output.add(executeSpendingsReport(command, users));
                 case "changeInterestRate" -> handleChangeInterestRate(command, users, output);
                 case "addInterest" -> InterestCommands.addInterest(command, users, output);
-                case "withdrawSavings" -> executeWithdrawSavings(command, users, output, exchangeRates);
-                case "upgradePlan" -> ServicePlanUpgrade.Upgrade(command, users, output, exchangeRates);
+                case "withdrawSavings" ->
+                        executeWithdrawSavings(command, users, output, exchangeRates);
+                case "upgradePlan" ->
+                        ServicePlanUpgrade.Upgrade(command, users, output, exchangeRates);
                 case "cashWithdrawal" -> executeCashWithdraw(command, users, output, exchangeRates);
                 case "acceptSplitPayment" -> AcceptSplitPayment.execute(command);
-                case "rejectSplitPayment" -> RejectSplitPayment.execute(command);
+                case "rejectSplitPayment" -> RejectSplitPayment.execute(command, output);
                 case "addNewBusinessAssociate" -> BusinessCommands.addNewBusinessAssociate(command);
-                case "changeSpendingLimit" -> BusinessCommands.changeSpendingLimit(command);
+                case "changeSpendingLimit" -> BusinessCommands.changeSpendingLimit(command, output);
                 case "changeDepositLimit" -> BusinessCommands.changeDepositLimit(command);
-                case "businessReport" -> BusinessCommands.businessReport(command,output);
+                case "businessReport" -> BusinessCommands.businessReport(command, output);
                 default ->
                         System.out.println("Unknown command: " + command.getCommand() + " timestamp: " + command.getTimestamp());
             }
@@ -184,7 +191,7 @@ public final class ExecuteCommands {
             Account newAccount = AccountFactory.createAccount(command.getAccountType(), command.getCurrency(), command.getTimestamp(), command.getInterestRate());
             if (newAccount.getClass().equals(BusinessAccount.class)) {
                 BankingInfo.getBussinessAccounts().put(newAccount.getIban(), newAccount);
-                newAccount.getOwners().add(user);
+                newAccount.setOwner(user);
             }
             user.addAccount(newAccount);
             ObjectNode transactionMapper = new ObjectMapper().createObjectNode();
@@ -211,9 +218,22 @@ public final class ExecuteCommands {
                                          final ExchangeRate exchangeRates) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         Commerciant commerciant = commerciants.get(command.getCommerciant());
+        for (String key : BankingInfo.getBussinessAccounts().keySet()) {
+            Account account = BankingInfo.getBussinessAccounts().get(key);
+            for (Card card : account.getCards()) {
+                if (card.getCardNumber().equals(command.getCardNumber())) {
+                    //cardul apartine unui cont de tip business
+                    if (VerifyExistance.EmailExistInBankingAccount(command.getEmail(), account)) {
+                        Pay.businessPayOnline(card, account, command);
+                        return;
+                    }
+                }
+            }
+        }
         if (user != null && command.getAmount() > 0) {
             Pay.payOnline(user, commerciant, command, output, exchangeRates);
         }
+
     }
 
     private static ObjectNode executeReport(final ArrayList<User> users,
@@ -291,7 +311,7 @@ public final class ExecuteCommands {
             return report;
         }
         outputReport.put("IBAN", command.getAccount());
-        outputReport.put("balance", CreateCommands.roundToTwoDecimals(account.getBalance()));
+        outputReport.put("balance", account.getBalance());
         outputReport.put("currency", account.getCurrency());
         ArrayNode transactionsOut =
                 Report.spendingReportTransactions(account.getAccountTransaction(),

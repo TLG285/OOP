@@ -22,7 +22,8 @@ public class User {
     private ArrayList<Account> accounts;
     private ArrayNode transactions;
     private ServicePlanFactory.PlanType currentPlanType;
-
+    private double businessSpent;
+    private double businessDeposited;
 
     public User(final UserInput userInput) {
         this.firstName = userInput.getFirstName();
@@ -38,6 +39,8 @@ public class User {
         } else {
             this.currentPlanType = ServicePlanFactory.PlanType.standard;
         }
+        this.businessDeposited = 0.0;
+        this.businessSpent = 0.0;
     }
 
     public User() {
@@ -66,5 +69,13 @@ public class User {
      */
     public double getSpendingThreshold() {
         return CreateCommands.createTransactionsAmountSum(transactions);
+    }
+
+    public void addBusinessSpent(Double businessSpent) {
+        this.businessSpent += businessSpent;
+    }
+
+    public void addBusinessDeposited(Double businessDeposited) {
+        this.businessDeposited += businessDeposited;
     }
 }

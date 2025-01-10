@@ -40,7 +40,7 @@ public final class CreateCommands {
             Account account =
                     FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
                             user.getAccounts());
-            Card newCard = new Card();
+            Card newCard = new Card(command.getEmail());
             assert account != null;
             account.addCard(newCard);
             SetCommands.setCardStatus(newCard, "active");
@@ -70,7 +70,7 @@ public final class CreateCommands {
         Account account =
                 FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
                         user.getAccounts());
-        OneTimeCard newOneTimeCard = new OneTimeCard();
+        OneTimeCard newOneTimeCard = new OneTimeCard(command.getEmail());
         if (account != null) {
             account.addOneTimeCard(newOneTimeCard);
             SetCommands.setCardStatus(newOneTimeCard, "active");
