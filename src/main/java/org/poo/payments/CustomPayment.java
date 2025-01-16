@@ -6,12 +6,19 @@ import org.poo.fileio.CommandInput;
 
 import java.util.List;
 
+
 @Getter
 @Setter
 public class CustomPayment extends Payment {
-    List<Double> amounts;
+    private List<Double> amounts;
 
-    public CustomPayment(CommandInput input, String strategy) {
+    /**
+     * Constructs a CustomPayment object by using a custom distribution of amounts.
+     *
+     * @param input    the {@link CommandInput} containing the payment details
+     * @param strategy the split payment strategy (e.g., "custom")
+     */
+    public CustomPayment(final CommandInput input, final String strategy) {
         super(input, strategy);
         this.amounts = input.getAmountForUsers();
     }

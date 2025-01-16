@@ -10,7 +10,8 @@ public class Card {
     private String cardNumber;
     private String status;
     private String email;
-    public Card(String email) {
+
+    public Card(final String email) {
         this.cardNumber = Utils.generateCardNumber();
         status = "active";
         this.email = email;

@@ -27,9 +27,9 @@ public final class InterestCommands {
     public static ObjectNode changeInterestRate(final CommandInput command,
                                                 final ArrayList<User> users) {
         User user =
-                FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
+                FindCommands.findUserByIbanAndUsers(command.getAccount(), users);
         Account account =
-                FindCommands.findAccountByIBANAndAccounts(command.getAccount(), user.getAccounts());
+                FindCommands.findAccountByIbanAndAccounts(command.getAccount(), user.getAccounts());
         ObjectNode report = new ObjectMapper().createObjectNode();
         if (account == null) {
             return null;
@@ -62,11 +62,12 @@ public final class InterestCommands {
      * @return a report containing the result of the operation
      */
 
-    public static void addInterest(final CommandInput command, final ArrayList<User> users, ArrayNode output) {
+    public static void addInterest(final CommandInput command, final ArrayList<User> users,
+                                   final ArrayNode output) {
         User user =
-                FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
+                FindCommands.findUserByIbanAndUsers(command.getAccount(), users);
         Account account =
-                FindCommands.findAccountByIBANAndAccounts(command.getAccount(), user.getAccounts());
+                FindCommands.findAccountByIbanAndAccounts(command.getAccount(), user.getAccounts());
         ObjectNode report = new ObjectMapper().createObjectNode();
         if (account == null) {
             System.out.println("nu exista cont pt interestRate");
@@ -85,9 +86,9 @@ public final class InterestCommands {
         Double interestIncome = account.getBalance() * account.getInterestRate();
         account.addFunds(interestIncome);
         ObjectNode out = new ObjectMapper().createObjectNode();
-        out.put("amount",interestIncome);
-        out.put("currency",account.getCurrency());
-        out.put("description","Interest rate income");
+        out.put("amount", interestIncome);
+        out.put("currency", account.getCurrency());
+        out.put("description", "Interest rate income");
         out.put("timestamp", command.getTimestamp());
         user.getTransactions().add(out);
         account.getAccountTransaction().add(out);

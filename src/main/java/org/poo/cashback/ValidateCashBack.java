@@ -1,26 +1,30 @@
 package org.poo.cashback;
 
-import org.poo.entities.User;
-
 import java.util.ArrayList;
 
-public class ValidateCashBack {
+public final class ValidateCashBack {
+    private ValidateCashBack() {
+        throw new UnsupportedOperationException("Utility class cannot be instantiated.");
+    }
+
     /**
-     * returns if the cashback should be applied or not based on the previous discounts
-     * @param discounts
-     * @param currentDiscount
-     * @return
+     * Determines whether cashback should be applied based on previous discounts.
+     *
+     * @param discounts The list of previous discounts applied.
+     * @param currentDiscount The current discount to check.
+     * @return {@code true} if cashback can be applied (i.e., the current discount is unique);
+     *         {@code false} if the current discount has already been applied.
      */
-    public static boolean applyCashBack(ArrayList<Double> discounts, Double currentDiscount) {
-        if(discounts == null || discounts.isEmpty()){
+    public static boolean applyCashBack(final ArrayList<Double> discounts,
+                                        final Double currentDiscount) {
+        if (discounts == null || discounts.isEmpty()) {
             return true;
         }
-        for (Double discount : discounts) {
+        for (final Double discount : discounts) {
             if (discount.equals(currentDiscount)) {
                 return false;
             }
         }
         return true;
     }
-
 }

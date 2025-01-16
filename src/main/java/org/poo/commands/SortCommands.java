@@ -21,7 +21,8 @@ public final class SortCommands {
     public static ArrayNode sortCommerciants(final ArrayNode commerciants) {
         ObjectMapper objectMapper = new ObjectMapper();
         ArrayNode sortedCommerciants = objectMapper.createArrayNode();
-        Map<String, Double> groupedData = StreamSupport.stream(commerciants.spliterator(), false)
+        Map<String, Double> groupedData = StreamSupport.stream(commerciants.spliterator(),
+                        false)
                 .collect(Collectors.groupingBy(
                         node -> node.get("commerciant").asText(),
                         Collectors.summingDouble(node -> node.get("total").asDouble())
@@ -41,18 +42,16 @@ public final class SortCommands {
 
     /**
      * this method sorts an ArrayNode by the timestamp
+     *
      * @param dataArray
      * @return
      */
-    public static ArrayNode sortJsonByTimestamp(ArrayNode dataArray) {
+    public static ArrayNode sortJsonByTimestamp(final ArrayNode dataArray) {
         if (dataArray == null) {
             throw new IllegalArgumentException("Array-ul de intrare nu poate fi null.");
         }
 
-        // Creăm un ArrayNode gol pentru rezultatele sortate
         ArrayNode sortedArray = new ArrayNode(JsonNodeFactory.instance);
-
-        // Sortăm ArrayNode-ul după câmpul "timestamp"
         StreamSupport.stream(dataArray.spliterator(), false)
                 .sorted(Comparator.comparingInt(node -> node.get("timestamp").asInt()))
                 .forEach(sortedArray::add);

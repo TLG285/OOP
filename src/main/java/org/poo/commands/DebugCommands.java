@@ -10,8 +10,6 @@ import org.poo.fileio.CommandInput;
 
 import java.util.ArrayList;
 
-import static org.poo.commands.CreateCommands.roundToTwoDecimals;
-
 public final class DebugCommands {
     private DebugCommands() {
         throw new UnsupportedOperationException("Utility Class");

@@ -68,7 +68,7 @@ public class ExchangeRate {
                 String neighborNode = neighbor.getKey();
                 double newDist = distances.get(current) * neighbor.getValue();
                 if (newDist < distances.get(neighborNode)) {
-                    distances.put(neighborNode, CreateCommands.createFormatConversion(newDist));
+                    distances.put(neighborNode, newDist);
                     queue.add(neighborNode);
                 }
             }

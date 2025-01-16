@@ -85,7 +85,8 @@ public final class Report {
         boolean empty = true;
         ArrayNode filteredOutputArray = new ObjectMapper().createArrayNode();
         for (JsonNode transaction : outputArray) {
-            int timestamp = transaction.has("timestamp") ? transaction.get("timestamp").asInt() : -1;
+            int timestamp = transaction.has("timestamp")
+                    ? transaction.get("timestamp").asInt() : -1;
             if (timestamp >= start && timestamp <= stop) {
                 String description = transaction.has("description")
                         ? transaction.get("description").asText() : "";

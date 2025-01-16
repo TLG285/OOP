@@ -11,13 +11,25 @@ import org.poo.find.FindCommands;
 
 import java.util.ArrayList;
 
-public class ServicePlanUpgrade {
-    static double SILVER_AMOUNT = 100;
-    static double SILVER_TO_GOLD_AMOUNT = 250;
-    static double GOLD_AMOUNT = 350;
+public final class ServicePlanUpgrade {
+    private static final double SILVER_AMOUNT = 100;
+    private static final double SILVER_TO_GOLD_AMOUNT = 250;
+    private static final double GOLD_AMOUNT = 350;
+    private ServicePlanUpgrade() {
+        throw new UnsupportedOperationException("UtilityClass");
 
-    public static void Upgrade(CommandInput command, ArrayList<User> users, final ArrayNode output, ExchangeRate exchangeRate) {
-        User user = FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
+    }
+    /**
+     * Upgrades the user's plan based on the provided command.
+     *
+     * @param command      the command containing the details of the upgrade request.
+     * @param users        the list of users.
+     * @param output       the output array to add the results of the operation.
+     * @param exchangeRate the exchange rate service to find currency rates.
+     */
+    public static void upgrade(final CommandInput command, final ArrayList<User> users,
+                               final ArrayNode output, final ExchangeRate exchangeRate) {
+        User user = FindCommands.findUserByIbanAndUsers(command.getAccount(), users);
         if (user == null) {
             ObjectNode upgradeNode = new ObjectMapper().createObjectNode();
             upgradeNode.put("command", command.getCommand());
@@ -29,15 +41,32 @@ public class ServicePlanUpgrade {
             output.add(upgradeNode);
             return;
         }
-        Account account = FindCommands.findAccountByIBANAndAccounts(command.getAccount(), user.getAccounts());
+        Account account = FindCommands.findAccountByIbanAndAccounts(
+                command.getAccount(), user.getAccounts());
         String newPlan = command.getNewPlanType();
         switch (newPlan) {
-            case "silver" -> handleSilverCase(user, account, exchangeRate, command.getTimestamp());
-            case "gold" -> handleGoldCase(user, account, exchangeRate, command.getTimestamp());
+            case "silver" -> {
+                assert account != null;
+                handleSilverCase(user, account, exchangeRate, command.getTimestamp());
+            }
+            case "gold" -> {
+                assert account != null;
+                handleGoldCase(user, account, exchangeRate, command.getTimestamp());
+            }
+            default -> System.out.println("Invalid new plan");
         }
     }
 
-    public static void handleSilverCase(User user, Account account, ExchangeRate exchangeRate, Integer timestamp) {
+    /**
+     * Handles the case where the user upgrades to the Silver plan.
+     *
+     * @param user         the user upgrading their plan.
+     * @param account      the user's account to deduct funds from.
+     * @param exchangeRate the exchange rate service to find the applicable rates.
+     * @param timestamp    the timestamp of the request.
+     */
+    public static void handleSilverCase(final User user, final Account account,
+                                        final ExchangeRate exchangeRate, final Integer timestamp) {
         ServicePlanFactory.PlanType currentType = user.getCurrentPlanType();
         double rate = exchangeRate.findExchangeRate("RON", account.getCurrency());
         if (currentType.equals(ServicePlanFactory.PlanType.silver)) {
@@ -48,7 +77,6 @@ public class ServicePlanUpgrade {
             silverUpgrade.put("timestamp", timestamp);
             user.getTransactions().add(silverUpgrade);
             account.getAccountTransaction().add(silverUpgrade);
-            return;
         } else {
             user.setCurrentPlanType(ServicePlanFactory.PlanType.silver);
             account.removeFunds(SILVER_AMOUNT * rate);
@@ -62,32 +90,39 @@ public class ServicePlanUpgrade {
         }
     }
 
-    public static void handleGoldCase(User user, Account account, ExchangeRate exchangeRate, Integer timestamp) {
+    /**
+     * Handles the case where the user upgrades to the Gold plan.
+     *
+     * @param user         the user upgrading their plan.
+     * @param account      the user's account to deduct funds from.
+     * @param exchangeRate the exchange rate service to find the applicable rates.
+     * @param timestamp    the timestamp of the request.
+     */
+    public static void handleGoldCase(final User user, final Account account,
+                                      final ExchangeRate exchangeRate, final Integer timestamp) {
         ServicePlanFactory.PlanType currentType = user.getCurrentPlanType();
         double rate = exchangeRate.findExchangeRate("RON", account.getCurrency());
         if (currentType.equals(ServicePlanFactory.PlanType.gold)) {
             System.out.println("planul e deja gold");
 
         } else if (currentType.equals(ServicePlanFactory.PlanType.silver)) {
-            user.setCurrentPlanType(ServicePlanFactory.PlanType.gold);
-            account.removeFunds(SILVER_TO_GOLD_AMOUNT * rate);
-            ObjectNode goldUpgrade = new ObjectMapper().createObjectNode();
-            goldUpgrade.put("accountIBAN", account.getIban());
-            goldUpgrade.put("description", "Upgrade plan");
-            goldUpgrade.put("newPlanType", "gold");
-            goldUpgrade.put("timestamp", timestamp);
-            user.getTransactions().add(goldUpgrade);
-            account.getAccountTransaction().add(goldUpgrade);
+            handleGoldUpgrade(user, account, timestamp, rate, SILVER_TO_GOLD_AMOUNT);
         } else {
-            user.setCurrentPlanType(ServicePlanFactory.PlanType.gold);
-            account.removeFunds(GOLD_AMOUNT * rate);
-            ObjectNode goldUpgrade = new ObjectMapper().createObjectNode();
-            goldUpgrade.put("accountIBAN", account.getIban());
-            goldUpgrade.put("description", "Upgrade plan");
-            goldUpgrade.put("newPlanType", "gold");
-            goldUpgrade.put("timestamp", timestamp);
-            user.getTransactions().add(goldUpgrade);
-            account.getAccountTransaction().add(goldUpgrade);
+            handleGoldUpgrade(user, account, timestamp, rate, GOLD_AMOUNT);
         }
+    }
+
+    private static void handleGoldUpgrade(final User user, final Account account,
+                                          final Integer timestamp, final double rate,
+                                          final double goldAmount) {
+        user.setCurrentPlanType(ServicePlanFactory.PlanType.gold);
+        account.removeFunds(goldAmount * rate);
+        ObjectNode goldUpgrade = new ObjectMapper().createObjectNode();
+        goldUpgrade.put("accountIBAN", account.getIban());
+        goldUpgrade.put("description", "Upgrade plan");
+        goldUpgrade.put("newPlanType", "gold");
+        goldUpgrade.put("timestamp", timestamp);
+        user.getTransactions().add(goldUpgrade);
+        account.getAccountTransaction().add(goldUpgrade);
     }
 }

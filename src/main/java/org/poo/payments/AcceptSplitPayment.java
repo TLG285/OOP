@@ -10,10 +10,19 @@ import org.poo.fileio.CommandInput;
 import org.poo.find.FindCommands;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 
-public class AcceptSplitPayment {
-    public static void execute(CommandInput input, ArrayNode output) {
+public final class AcceptSplitPayment {
+    private AcceptSplitPayment() {
+        throw new AssertionError("Non-instantiable class");
+    }
+    /**
+     * Executes the logic for a user to accept a split payment.
+     * If all users associated with the payment accept, the payment is processed.
+     *
+     * @param input  the {@link CommandInput} containing user and payment details
+     * @param output the {@link ArrayNode} to store the result of the command execution
+     */
+    public static void execute(final CommandInput input, final ArrayNode output) {
         ArrayList<Payment> payments = BankingInfo.getPayments();
         ArrayList<User> users = BankingInfo.getUsers();
         User user = FindCommands.findUserByEmail(input.getEmail(), users);
@@ -31,33 +40,20 @@ public class AcceptSplitPayment {
             }
             for (Account account : user.getAccounts()) {
                 String accountIBAN = account.getIban();
-                if (payment.getAccounts().contains(accountIBAN) && payment.getType().equals(input.getSplitPaymentType())) {
+                if (payment.getAccounts().contains(accountIBAN)
+                        && payment.getType().equals(input.getSplitPaymentType())) {
                     payment.getAccountsCopy().remove(accountIBAN);
                     if (payment.getAccountsCopy().isEmpty()) {
                         SplitPayment.SplitPaymentStrategyFactory.executeStrategy(payment);
-                        System.out.println("La timestamp " + input.getTimestamp() + " s-a incheiat split payment cu numarul " + payment.getTimestamp());
+                        System.out.println("La timestamp " + input.getTimestamp()
+                                + " s-a incheiat split payment cu numarul "
+                                + payment.getTimestamp());
                         payments.remove(payment);
                     }
                     return;
                 }
             }
 
-            //            for (String accountIBAN : payment.getAccounts()) {
-//                User user = FindCommands.findUserByEmail(input.getEmail(), users);
-//                Account account = FindCommands.findAccountByIBANAndAccounts(accountIBAN, user.getAccounts());
-//                if(account == null) {
-//                   break;
-//                }
-//                if ( payment.getType().equals(input.getSplitPaymentType()) && account.getIban().equals(accountIBAN)) {
-//                    //daca umarul userilor care au dat
-//                    payment.getAccounts().remove(accountIBAN);
-//                    if (payment.getAccounts().isEmpty()) {
-//                        SplitPayment.SplitPaymentStrategyFactory.executeStrategy(payment);
-//                        payments.remove(payment);
-//                    }
-//                    return;
-//                }
-//            }
         }
     }
 }

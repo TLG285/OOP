@@ -13,6 +13,7 @@ public final class CheckStatus {
     private CheckStatus() {
         throw new UnsupportedOperationException("Utility class");
     }
+
     /**
      * Checks the status of a card based on its card number and
      * provides a description of the status.
@@ -54,9 +55,15 @@ public final class CheckStatus {
         }
         return null;
     }
+    /**
+     * Checks if there is a "classic" type account in the provided list of accounts.
+     *
+     * @param accounts The list of accounts to search for an account with type "classic".
+     * @return The first "classic" account found, or null if no such account exists.
+     */
     public static Account checkClasicAccountExistance(final ArrayList<Account> accounts) {
-        for(Account account : accounts) {
-            if(account.getType().equals("classic")) {
+        for (Account account : accounts) {
+            if (account.getType().equals("classic")) {
                 return account;
             }
         }

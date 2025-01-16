@@ -17,10 +17,16 @@ public class Payment {
     private List<String> accounts;
     private List<String> accountsCopy;
     private String splitPayment;
-    Double amount;
-    List<Double> amounts;
+    private Double amount;
+    private List<Double> amounts;
 
-    public Payment(CommandInput input, String strategy) {
+    /**
+     * Constructs a Payment object using the provided input and strategy.
+     *
+     * @param input    the {@link CommandInput} containing the payment details
+     * @param strategy the split payment strategy (e.g., "equal", "custom")
+     */
+    public Payment(final CommandInput input, final String strategy) { // Added `final`
         this.timestamp = input.getTimestamp();
         this.description = input.getDescription();
         this.type = input.getSplitPaymentType();
@@ -30,6 +36,5 @@ public class Payment {
         this.splitPayment = strategy;
         this.amount = input.getAmount();
         this.amounts = input.getAmountForUsers();
-
     }
 }

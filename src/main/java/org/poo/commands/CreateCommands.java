@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public final class CreateCommands {
-    private static final double MAX_TRANSACTION_LIMIT = 1e8;
     private static final double MAX_AMOUNT_LIMIT = 0.9999;
 
     private CreateCommands() {
@@ -38,7 +37,7 @@ public final class CreateCommands {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         if (user != null) {
             Account account =
-                    FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
+                    FindCommands.findAccountByIbanAndAccounts(command.getAccount(),
                             user.getAccounts());
             Card newCard = new Card(command.getEmail());
             assert account != null;
@@ -68,7 +67,7 @@ public final class CreateCommands {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         assert user != null;
         Account account =
-                FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
+                FindCommands.findAccountByIbanAndAccounts(command.getAccount(),
                         user.getAccounts());
         OneTimeCard newOneTimeCard = new OneTimeCard(command.getEmail());
         if (account != null) {
@@ -141,36 +140,6 @@ public final class CreateCommands {
         return "Interest rate of the account changed to " + amount;
     }
 
-    /**
-     * function that aproximates the conversion
-     *
-     * @param amount
-     * @return
-     */
-    public static double createFormatConversion(final double amount) {
-        return amount;
-    }
-
-    /**
-     * function that aproximates the amount
-     *
-     * @param amount
-     * @return
-     */
-    public static double createFormatAmount(final double amount) {
-        double fractionalPart = Math.abs(amount - Math.floor(amount));
-        if (fractionalPart > MAX_AMOUNT_LIMIT) {
-            int rounded = (int) Math.ceil(amount);
-            return (rounded);
-        } else {
-            return Math.round(amount * 100.0) / 100.0;
-        }
-
-    }
-
-    public static double roundToTwoDecimals(double value) {
-        return Math.round(value * 100.0) / 100.0;
-    }
 
     /**
      * function which returns the sum of the transactions amounts
@@ -178,7 +147,8 @@ public final class CreateCommands {
      * @param transactions
      * @return
      */
-    public static double createTransactionsAmountSum(final ArrayNode transactions, Commerciant commerciant) {
+    public static double createTransactionsAmountSum(final ArrayNode transactions,
+                                                     final Commerciant commerciant) {
         double totalAmount = 0;
         for (JsonNode transaction : transactions) {
             if (transaction.has("amount") && transaction.has("commerciant")) {
@@ -198,7 +168,8 @@ public final class CreateCommands {
      * @param transactions
      * @return
      */
-    public static int createTransactionsNumber(final ArrayNode transactions, String type) {
+    public static int createTransactionsNumber(final ArrayNode transactions,
+                                               final String type) {
         int transactionsNumber = 0;
         HashMap<String, Commerciant> commerciants = BankingInfo.getCommerciants();
         for (JsonNode transaction : transactions) {

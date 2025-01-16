@@ -9,9 +9,20 @@ import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
 import org.poo.find.FindCommands;
 
-public class BusinessCommands {
-    public static void addNewBusinessAssociate(CommandInput input) {
-        User user = FindCommands.findUserByIBANAndUsers(input.getAccount(), BankingInfo.getUsers());
+public final class BusinessCommands {
+
+    // Private constructor to prevent instantiation
+    private BusinessCommands() {
+        throw new UnsupportedOperationException("Utility class cannot be instantiated.");
+    }
+
+    /**
+     * Adds a new business associate to the account based on the provided input.
+     *
+     * @param input the command input containing account, email, and role details
+     */
+    public static void addNewBusinessAssociate(final CommandInput input) {
+        User user = FindCommands.findUserByIbanAndUsers(input.getAccount(), BankingInfo.getUsers());
         if (user == null) {
             System.out.println("nu exista user-ul cautat pentru acest cont");
             return;
@@ -19,10 +30,15 @@ public class BusinessCommands {
         User addedUser = FindCommands.findUserByEmail(input.getEmail(), BankingInfo.getUsers());
         Account baccount = BankingInfo.getBussinessAccounts().get(input.getAccount());
         baccount.addUser(addedUser, input.getRole());
-
     }
 
-    public static void changeSpendingLimit(CommandInput input, ArrayNode output) {
+    /**
+     * Changes the spending limit of the specified business account.
+     *
+     * @param input the command input containing account, email, and spending limit details
+     * @param output the output array node to record the result
+     */
+    public static void changeSpendingLimit(final CommandInput input, final ArrayNode output) {
         Account account = BankingInfo.getBussinessAccounts().get(input.getAccount());
         if (account == null) {
             System.out.println("nu se poate atribui spendingLimit, contul nu exista");
@@ -44,16 +60,26 @@ public class BusinessCommands {
             spendingNode.put("output", outputNode);
             spendingNode.put("timestamp", input.getTimestamp());
             output.add(spendingNode);
-
         }
     }
 
-    public static void changeDepositLimit(CommandInput input) {
+    /**
+     * Changes the deposit limit of the specified business account.
+     *
+     * @param input the command input containing account and deposit limit details
+     */
+    public static void changeDepositLimit(final CommandInput input) {
         Account account = BankingInfo.getBussinessAccounts().get(input.getAccount());
         account.setDepositLimit(input.getAmount());
     }
 
-    public static void businessReport(CommandInput input, ArrayNode output) {
+    /**
+     * Generates a business report based on the specified type.
+     *
+     * @param input the command input containing account and report type
+     * @param output the output array node to record the result
+     */
+    public static void businessReport(final CommandInput input, final ArrayNode output) {
         switch (input.getType()) {
             case "transaction":
                 businessReportTransaction(input, output);
@@ -67,7 +93,13 @@ public class BusinessCommands {
         }
     }
 
-    public static void businessReportTransaction(CommandInput input, ArrayNode output) {
+    /**
+     * Generates a transaction report for the specified business account.
+     *
+     * @param input the command input containing account details
+     * @param output the output array node to record the result
+     */
+    public static void businessReportTransaction(final CommandInput input, final ArrayNode output) {
         Account account = BankingInfo.getBussinessAccounts().get(input.getAccount());
         ObjectNode businessReportNode = new ObjectMapper().createObjectNode();
         businessReportNode.put("command", input.getCommand());
@@ -110,7 +142,13 @@ public class BusinessCommands {
         output.add(businessReportNode);
     }
 
-    public static void businessReportCommerciant(CommandInput input, ArrayNode output) {
+    /**
+     * Generates a commerçant report for the specified business account.
+     *
+     * @param input the command input containing account details
+     * @param output the output array node to record the result
+     */
+    public static void businessReportCommerciant(final CommandInput input, final ArrayNode output) {
         Account account = BankingInfo.getBussinessAccounts().get(input.getAccount());
         ObjectNode businessReportNode = new ObjectMapper().createObjectNode();
         businessReportNode.put("command", input.getCommand());

@@ -1,21 +1,44 @@
 package org.poo.serviceplan;
 
+/**
+ * Represents a student-specific plan.
+ * This class provides methods to calculate commission and cashback for student plans.
+ */
 public class StudentPlan extends Plan {
+
+    /**
+     * Calculates the commission for a given amount.
+     *
+     * @param amount the transaction amount (should be final to prevent accidental modification).
+     * @return the commission for the amount.
+     */
     @Override
-    public double getCommision(double amount) {
-        return commision;
+    public double getCommision(final double amount) {
+        return 0.0;
     }
 
-    public double getCashBack(double amount) {
-        int MIN_TRESHOLD = 100;
-        int MED_TRESHOLD = 300;
-        int MAX_TRESHOLD = 500;
-        if (amount <= MED_TRESHOLD && amount > MIN_TRESHOLD) {
-            return 0.1 / 100;
-        } else if (amount >= MED_TRESHOLD && amount < MAX_TRESHOLD) {
-            return 0.2 / 100;
-        } else if (amount >= MAX_TRESHOLD) {
-            return 0.25 / 100;
-        } else return 0.0;
+    /**
+     * Calculates cashback based on the given amount.
+     *
+     * @param amount the transaction amount (should be final to prevent accidental modification).
+     * @return the cashback percentage as a fraction of 1.
+     */
+    public double getCashBack(final double amount) {
+        final int minThreshold = 100;
+        final int medThreshold = 300;
+        final int maxThreshold = 500;
+        final double lowCashbackRate = 0.001;  // 0.1%
+        final double mediumCashbackRate = 0.002; // 0.2%
+        final double highCashbackRate = 0.0025; // 0.25%
+
+        if (amount > minThreshold && amount <= medThreshold) {
+            return lowCashbackRate;
+        } else if (amount > medThreshold && amount < maxThreshold) {
+            return mediumCashbackRate;
+        } else if (amount >= maxThreshold) {
+            return highCashbackRate;
+        } else {
+            return 0.0;
+        }
     }
 }

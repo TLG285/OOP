@@ -6,14 +6,15 @@ import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 import org.poo.fileio.ExchangeInput;
 import org.poo.payments.Payment;
-import org.poo.payments.SplitPayment;
 
-import javax.swing.plaf.nimbus.NimbusStyle;
 import java.util.ArrayList;
 import java.util.HashMap;
 
 //Utility Class
-public class BankingInfo {
+public final class BankingInfo {
+    private BankingInfo() {
+        throw new UnsupportedOperationException("utility class");
+    }
     @Getter
     private static ArrayList<User> users = new ArrayList<>();
     @Getter
@@ -40,7 +41,7 @@ public class BankingInfo {
      *
      * @param exchange
      */
-    public static void initiateExchangeRate(ExchangeInput[] exchange) {
+    public static void initiateExchangeRate(final ExchangeInput[] exchange) {
         exchangeRates = new ExchangeRate(exchange);
     }
 }

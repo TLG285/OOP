@@ -2,22 +2,18 @@ package org.poo.entities;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.poo.cashback.CashBack;
-import org.poo.commands.ExecuteCommands;
 import org.poo.fileio.CommerciantInput;
-
-import java.util.HashMap;
 
 @Getter
 @Setter
 public class Commerciant {
-    String commerciant;
-    Integer id;
-    String account;
-    String type;
-    String cashBackStrategy;
+    private String commerciant;
+    private Integer id;
+    private String account;
+    private String type;
+    private String cashBackStrategy;
 
-    public Commerciant(CommerciantInput input) {
+    public Commerciant(final CommerciantInput input) {
         commerciant = input.getCommerciant();
         id = input.getId();
         account = input.getAccount();

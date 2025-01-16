@@ -35,7 +35,7 @@ public final class FindCommands {
      * @return the account with the specified iban, or null if not found
      */
 
-    public static Account findAccountByIBANAndAccounts(final String iban,
+    public static Account findAccountByIbanAndAccounts(final String iban,
                                                        final ArrayList<Account> accounts) {
         for (Account account : accounts) {
             if (account.getIban().equals(iban)) {
@@ -45,6 +45,12 @@ public final class FindCommands {
         return null;
     }
 
+    /**
+     * Finds the first {@link Account} that matches the specified currency from a list of accounts.
+     *
+     * @param currency the currency to search for
+     * @param accounts the list of {@link Account} objects to search through
+     */
     public static Account findFirstAccountByCurrency(final String currency,
                                                      final ArrayList<Account> accounts) {
         for (Account account : accounts) {
@@ -63,7 +69,7 @@ public final class FindCommands {
      * @return the user associated with the specified iban, or null if not found
      */
 
-    public static User findUserByIBANAndUsers(final String iban,
+    public static User findUserByIbanAndUsers(final String iban,
                                               final ArrayList<User> users) {
         for (User user : users) {
             for (Account account : user.getAccounts()) {
@@ -95,7 +101,15 @@ public final class FindCommands {
         return null;
     }
 
-    public static Account findAccountByCardNumber(String cardNumber, ArrayList<Account> accounts) {
+    /**
+     * Finds an {@link Account} by a card number associated with it from a list of accounts.
+     *
+     * @param cardNumber the card number to search for
+     * @param accounts   the list of {@link Account} objects to search through
+     * @return the {@link Account} if found, otherwise {@code null}
+     */
+    public static Account findAccountByCardNumber(final String cardNumber,
+                                                  final ArrayList<Account> accounts) {
         for (Account account : accounts) {
             for (Card card : account.getCards()) {
                 if (card.getCardNumber().equals(cardNumber)) {

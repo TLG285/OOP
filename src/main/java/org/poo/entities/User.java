@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import lombok.Getter;
 import lombok.Setter;
 import org.poo.bank.Account;
-import org.poo.commands.CreateCommands;
 import org.poo.fileio.UserInput;
 import org.poo.serviceplan.ServicePlanFactory;
 
@@ -22,7 +21,7 @@ public class User {
     private ArrayList<Account> accounts;
     private ArrayNode transactions;
     private ServicePlanFactory.PlanType currentPlanType;
-
+    private int noOfUpgradePayments;
 
     public User(final UserInput userInput) {
         this.firstName = userInput.getFirstName();

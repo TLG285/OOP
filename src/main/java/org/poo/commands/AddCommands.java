@@ -2,13 +2,11 @@ package org.poo.commands;
 
 import org.poo.bank.Account;
 import org.poo.bank.BankingInfo;
-import org.poo.bank.Card;
 import org.poo.businessaccounts.BusinessAccount;
 import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
 import org.poo.find.FindCommands;
-import org.poo.paysystem.Pay;
 
 import java.util.ArrayList;
 
@@ -31,7 +29,7 @@ public final class AddCommands {
         Commerciant commerciant = BankingInfo.getCommerciants().get(command.getCommerciant());
         for (int j = 0; j < users.size(); j++) {
             Account account =
-                    FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
+                    FindCommands.findAccountByIbanAndAccounts(command.getAccount(),
                             users.get(j).getAccounts());
             if (account != null) {
                 if (account.getClass().equals(BusinessAccount.class)) {
@@ -42,8 +40,8 @@ public final class AddCommands {
                     }
                     account.addFunds(command.getAmount());
                     if (account.getAccountDeposits().containsKey(command.getEmail())) {
-                        account.getAccountDeposits().put(command.getEmail(), command.getAmount() +
-                                account.getAccountDeposits().get(command.getEmail()));
+                        account.getAccountDeposits().put(command.getEmail(), command.getAmount()
+                                + account.getAccountDeposits().get(command.getEmail()));
                     } else {
                         account.getAccountDeposits().put(command.getEmail(), command.getAmount());
                     }

@@ -4,18 +4,19 @@ import lombok.Getter;
 import lombok.Setter;
 import org.poo.bank.Account;
 import org.poo.bank.BankingInfo;
-import org.poo.commands.CreateCommands;
 import org.poo.entities.User;
-import org.poo.find.FindCommands;
-
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 
+/**
+ * Represents a business account in the banking system.
+ * This class extends the {@link Account} class and adds additional
+ * functionalities specific to business accounts, such as managing users,
+ * spending limits, and deposits.
+ */
 @Getter
 @Setter
 public class BusinessAccount extends Account {
-
 
     private User owner;
     private ArrayList<User> managers;
@@ -24,6 +25,8 @@ public class BusinessAccount extends Account {
     private double depositLimit;
     private HashMap<String, Double> accountSpendings;
     private HashMap<String, Double> accountDeposits;
+
+    private static final double DEFAULT_LIMIT = 500.0;
 
     public BusinessAccount(final String currency, final int timestamp, final Double interestRate) {
         super(currency, timestamp, interestRate);
@@ -35,17 +38,22 @@ public class BusinessAccount extends Account {
         this.accountDeposits = new HashMap<>();
     }
 
-    private double getSpendingLimit(String currency) {
-        return 500.0 * BankingInfo.getExchangeRates().findExchangeRate("RON", currency);
-
+    private double getSpendingLimit(final String currency) {
+        return DEFAULT_LIMIT * BankingInfo.getExchangeRates().findExchangeRate("RON", currency);
     }
 
-    private double getDepositLimit(String currency) {
-        return 500.0 * BankingInfo.getExchangeRates().findExchangeRate("RON", currency);
+    private double getDepositLimit(final String currency) {
+        return DEFAULT_LIMIT * BankingInfo.getExchangeRates().findExchangeRate("RON", currency);
     }
 
+    /**
+     * Adds a user to the account with a specific role.
+     * @param user The user to be added.
+     * @param role The role of the user (e.g., "manager" or "employee").
+     * @throws IllegalArgumentException If the role is invalid.
+     */
     @Override
-    public void addUser(User user, String role) {
+    public void addUser(final User user, final String role) {
         switch (role) {
             case "manager":
                 this.managers.add(user);
@@ -58,28 +66,37 @@ public class BusinessAccount extends Account {
         }
     }
 
-
+    /**
+     * Accepts a business account visitor.
+     * @param visitor The visitor to accept.
+     */
     @Override
-    public void accept(BusinessVisitor.BusinessAccountVisitor visitor) {
-
+    public void accept(final BusinessVisitor.BusinessAccountVisitor visitor) {
+        // Implementation for visitor pattern
     }
 
-    public double getAccountSpending(String email) {
-        if (!accountSpendings.containsKey(email)) {
-            return 0.0;
-        } else {
-            return accountSpendings.get(email);
-        }
+    /**
+     * Gets the total spending for the given user.
+     * @param email The email of the user.
+     * @return The total spending by the user.
+     */
+    public double getAccountSpending(final String email) {
+        return accountSpendings.getOrDefault(email, 0.0);
     }
 
-    public double getAccountDeposit(String email) {
-        if (!accountDeposits.containsKey(email)) {
-            return 0.0;
-        } else {
-            return accountDeposits.get(email);
-        }
+    /**
+     * Gets the total deposit for the given user.
+     * @param email The email of the user.
+     * @return The total deposit by the user.
+     */
+    public double getAccountDeposit(final String email) {
+        return accountDeposits.getOrDefault(email, 0.0);
     }
 
+    /**
+     * Returns the type of account, which is "business" in this case.
+     * @return The account type as a string.
+     */
     @Override
     public String getType() {
         return "business";

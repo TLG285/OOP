@@ -3,7 +3,10 @@ package org.poo.commands;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import org.poo.bank.*;
+import org.poo.bank.Account;
+import org.poo.bank.AccountFactory;
+import org.poo.bank.BankingInfo;
+import org.poo.bank.Card;
 import org.poo.businessaccounts.BusinessAccount;
 import org.poo.businessaccounts.BusinessCommands;
 import org.poo.entities.Commerciant;
@@ -53,9 +56,6 @@ public final class ExecuteCommands {
             ArrayList<Payment> payments = BankingInfo.getPayments();
             CommandInput command = commands[i];
             HashMap<String, Account> accounts = BankingInfo.getBussinessAccounts();
-            if (command.getTimestamp() == 201) {
-                System.out.println("ceva");
-            }
             switch (command.getCommand()) {
                 case "printUsers" -> executePrintUsers(users, output, command);
                 case "printTransactions" -> executePrintTransactions(users, output, command);
@@ -65,10 +65,10 @@ public final class ExecuteCommands {
                 case "deleteAccount" -> executeDeleteAccount(users, command, output);
                 case "createOneTimeCard" -> CreateCommands.createOneTimeCard(command, users);
                 case "deleteCard" -> handleDeleteCard(users, command);
-                case "payOnline" ->
-                        executePayOnline(users, commerciantsHashMap, command, output, exchangeRates);
-                case "sendMoney" ->
-                        SendMoney.sendMoney(users, command, exchangeRates, commerciantsHashMap, output);
+                case "payOnline" -> executePayOnline(users, commerciantsHashMap, command,
+                        output, exchangeRates);
+                case "sendMoney" -> SendMoney.sendMoney(users, command, exchangeRates,
+                        commerciantsHashMap, output);
                 case "setAlias" -> handleSetAlias(users, command);
                 case "checkCardStatus" -> handleCheckCardStatus(users, command, output);
                 case "setMinimumBalance" -> handleSetMinimumBalance(users, command);
@@ -77,10 +77,10 @@ public final class ExecuteCommands {
                 case "spendingsReport" -> output.add(executeSpendingsReport(command, users));
                 case "changeInterestRate" -> handleChangeInterestRate(command, users, output);
                 case "addInterest" -> InterestCommands.addInterest(command, users, output);
-                case "withdrawSavings" ->
-                        executeWithdrawSavings(command, users, output, exchangeRates);
-                case "upgradePlan" ->
-                        ServicePlanUpgrade.Upgrade(command, users, output, exchangeRates);
+                case "withdrawSavings" -> executeWithdrawSavings(command,
+                        users, output, exchangeRates);
+                case "upgradePlan" -> ServicePlanUpgrade.upgrade(command,
+                        users, output, exchangeRates);
                 case "cashWithdrawal" -> executeCashWithdraw(command, users, output, exchangeRates);
                 case "acceptSplitPayment" -> AcceptSplitPayment.execute(command, output);
                 case "rejectSplitPayment" -> RejectSplitPayment.execute(command, output);
@@ -88,13 +88,14 @@ public final class ExecuteCommands {
                 case "changeSpendingLimit" -> BusinessCommands.changeSpendingLimit(command, output);
                 case "changeDepositLimit" -> BusinessCommands.changeDepositLimit(command);
                 case "businessReport" -> BusinessCommands.businessReport(command, output);
-                default ->
-                        System.out.println("Unknown command: " + command.getCommand() + " timestamp: " + command.getTimestamp());
+                default -> System.out.println("Unknown command: " + command.getCommand()
+                        + " timestamp: " + command.getTimestamp());
             }
         }
     }
 
-    private static HashMap<String, Commerciant> getCommerciantsFromInput(final ObjectInput inputData) {
+    private static HashMap<String, Commerciant> getCommerciantsFromInput(
+            final ObjectInput inputData) {
         HashMap<String, Commerciant> commerciants = new HashMap<>();
         for (CommerciantInput input : inputData.getCommerciants()) {
             commerciants.put(input.getCommerciant(), new Commerciant(input));
@@ -112,7 +113,8 @@ public final class ExecuteCommands {
 
     // ========================= HANDLERS FOR EACH COMMAND =========================
     private static void handleChangeInterestRate(final CommandInput command,
-                                                 final ArrayList<User> users, final ArrayNode output) {
+                                                 final ArrayList<User> users,
+                                                 final ArrayNode output) {
         ObjectNode changeInterestRateOutput =
                 InterestCommands.changeInterestRate(command, users);
         if (changeInterestRateOutput != null) {
@@ -147,7 +149,7 @@ public final class ExecuteCommands {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         assert user != null;
         Account account =
-                FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
+                FindCommands.findAccountByIbanAndAccounts(command.getAccount(),
                         user.getAccounts());
         assert account != null;
         account.setAlias(command.getAlias());
@@ -188,7 +190,9 @@ public final class ExecuteCommands {
                                           final CommandInput command) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         if (user != null) {
-            Account newAccount = AccountFactory.createAccount(command.getAccountType(), command.getCurrency(), command.getTimestamp(), command.getInterestRate());
+            Account newAccount = AccountFactory.createAccount(
+                    command.getAccountType(), command.getCurrency(),
+                    command.getTimestamp(), command.getInterestRate());
             if (newAccount.getClass().equals(BusinessAccount.class)) {
                 BankingInfo.getBussinessAccounts().put(newAccount.getIban(), newAccount);
                 newAccount.setOwner(user);
@@ -212,7 +216,8 @@ public final class ExecuteCommands {
         }
     }
 
-    private static void executePayOnline(final ArrayList<User> users, final HashMap<String, Commerciant> commerciants,
+    private static void executePayOnline(final ArrayList<User> users,
+                                         final HashMap<String, Commerciant> commerciants,
                                          final CommandInput command,
                                          final ArrayNode output,
                                          final ExchangeRate exchangeRates) {
@@ -223,7 +228,7 @@ public final class ExecuteCommands {
             for (Card card : account.getCards()) {
                 if (card.getCardNumber().equals(command.getCardNumber())) {
                     //cardul apartine unui cont de tip business
-                    if (VerifyExistance.EmailExistInBankingAccount(command.getEmail(), account)) {
+                    if (VerifyExistance.emailExistInBankingAccount(command.getEmail(), account)) {
                         Pay.businessPayOnline(card, account, command);
                         return;
                     }
@@ -236,9 +241,23 @@ public final class ExecuteCommands {
 
     }
 
+
+    /**
+     * Generates a report for a specific account based on the provided command inputs,
+     * including account validation,
+     * transaction filtering by timestamps, and reporting on account details and transactions.
+     *
+     * @param users   The list of users to search for the user owning the specified account.
+     * @param command The command containing the necessary information to generate the report
+     *                (account IBAN, start and end timestamps).
+     * @return An ObjectNode containing the result of the report generation. If the account
+     * or user is not found, an error message is included in the response.
+     * If the account is valid, the report includes account details (IBAN, balance, currency)
+     * and filtered transactions.
+     */
     private static ObjectNode executeReport(final ArrayList<User> users,
                                             final CommandInput command) {
-        User user = FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
+        User user = FindCommands.findUserByIbanAndUsers(command.getAccount(), users);
         ObjectNode report = new ObjectMapper().createObjectNode();
 
         if (user == null) {
@@ -252,7 +271,7 @@ public final class ExecuteCommands {
         }
 
         Account account =
-                FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
+                FindCommands.findAccountByIbanAndAccounts(command.getAccount(),
                         user.getAccounts());
         if (account == null) {
             report.put("command", command.getCommand());
@@ -278,9 +297,21 @@ public final class ExecuteCommands {
         return report;
     }
 
+
+    /**
+     * Generates a spending report for a specific account based on the provided command inputs,
+     * including account validation, transaction filtering by timestamps,
+     * and reporting on spendings.
+     *
+     * @param command The command containing the necessary information to generate the report
+     *                (account IBAN, start and end timestamps).
+     * @param users   The list of users to search for the user owning the specified account.
+     * @return An ObjectNode containing the result of the report generation. If the account or
+     * user is not found, an error message is included in the response.
+     */
     private static ObjectNode executeSpendingsReport(final CommandInput command,
                                                      final ArrayList<User> users) {
-        User user = FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
+        User user = FindCommands.findUserByIbanAndUsers(command.getAccount(), users);
         ObjectNode report = new ObjectMapper().createObjectNode();
         if (user == null) {
             report.put("command", command.getCommand());
@@ -291,7 +322,7 @@ public final class ExecuteCommands {
             report.put("timestamp", command.getTimestamp());
             return report;
         }
-        Account account = FindCommands.findAccountByIBANAndAccounts(command.getAccount(),
+        Account account = FindCommands.findAccountByIbanAndAccounts(command.getAccount(),
                 user.getAccounts());
         if (account == null) {
             report.put("command", command.getCommand());
@@ -328,11 +359,25 @@ public final class ExecuteCommands {
         return report;
     }
 
-    private static void executeWithdrawSavings(CommandInput command, ArrayList<User> users, final ArrayNode output, ExchangeRate exchangeRate) {
-        final int MIN_AGE = 21;
-        User user = FindCommands.findUserByIBANAndUsers(command.getAccount(), users);
-        Account account = FindCommands.findAccountByIBANAndAccounts(command.getAccount(), user.getAccounts());
-        Account beneficiaryAccount = FindCommands.findFirstAccountByCurrency(command.getCurrency(), user.getAccounts());
+    /**
+     * Executes a cash withdrawal for a user from a specific account, checking user existence,
+     * card validity, and sufficient balance before processing the transaction.
+     *
+     * @param command The command containing the necessary information for the withdrawal
+     *                (email, card number, amount, etc.).
+     * @param users   The list of users to search for the user making the withdrawal.
+     * @param output  The output node to which the result of the operation will be added.
+     */
+    private static void executeWithdrawSavings(final CommandInput command,
+                                               final ArrayList<User> users,
+                                               final ArrayNode output,
+                                               final ExchangeRate exchangeRate) {
+        final int minAge = 21;
+        User user = FindCommands.findUserByIbanAndUsers(command.getAccount(), users);
+        Account account = FindCommands.findAccountByIbanAndAccounts(command.getAccount(),
+                user.getAccounts());
+        Account beneficiaryAccount = FindCommands.findFirstAccountByCurrency(command.getCurrency(),
+                user.getAccounts());
         Double amount = command.getAmount();
         if (!account.getType().equals("savings")) {
             ObjectNode descrption = new ObjectMapper().createObjectNode();
@@ -355,9 +400,10 @@ public final class ExecuteCommands {
         LocalDate birthdate = LocalDate.parse(user.getBirthDate(), formatter);
         LocalDate today = LocalDate.now();
         Period age = Period.between(birthdate, today);
-        if (age.getYears() >= MIN_AGE) {
+        if (age.getYears() >= minAge) {
             //trebuie sa acut primul cont care are currency-ul dat ca parametru in comanda
-            Transfer.transferBetweenAccounts(user, account, beneficiaryAccount, amount, exchangeRate);
+            Transfer.transferBetweenAccounts(user, account,
+                    beneficiaryAccount, amount, exchangeRate);
         } else {
             ObjectNode descrption = new ObjectMapper().createObjectNode();
             descrption.put("description", "You don't have the minimum age required.");
@@ -369,7 +415,9 @@ public final class ExecuteCommands {
 
     }
 
-    private static void executeCashWithdraw(CommandInput command, ArrayList<User> users, ArrayNode output, ExchangeRate exchangeRates) {
+    private static void executeCashWithdraw(final CommandInput command,
+                                            final ArrayList<User> users, final ArrayNode output,
+                                            final ExchangeRate exchangeRates) {
         User user = FindCommands.findUserByEmail(command.getEmail(), users);
         if (user == null) {
             ObjectNode description = new ObjectMapper().createObjectNode();
@@ -382,7 +430,8 @@ public final class ExecuteCommands {
             output.add(description);
             return;
         }
-        Account account = FindCommands.findAccountByCardNumber(command.getCardNumber(), user.getAccounts());
+        Account account =
+                FindCommands.findAccountByCardNumber(command.getCardNumber(), user.getAccounts());
         if (account == null) {
             ObjectNode descrption = new ObjectMapper().createObjectNode();
             descrption.put("command", "cashWithdrawal");

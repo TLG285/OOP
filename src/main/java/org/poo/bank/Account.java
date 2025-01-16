@@ -12,12 +12,16 @@ import org.poo.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Optional;
 
+/**
+ * Represents a bank account with various functionalities like transactions,
+ * card management, and more.
+ * This class is designed for extension (can be subclassed).
+ */
 @Getter
 @Setter
 public class Account {
-    private final int ballanceDif = 30;
+    private static final int BALANCE_DIFF = 30;
     private String alias;
     private String iban;
     private double balance;
@@ -31,15 +35,20 @@ public class Account {
     private Double totalSpentSum;
     private ArrayNode commerciants;
 
+    /**
+     * Default constructor for creating an account with no parameters.
+     */
     public Account() {
+        // Default constructor
     }
 
     /**
      * Constructor to create a new Account with specified currency, type, and timestamp.
      * The IBAN is auto-generated, and default values are assigned to other fields.
      *
-     * @param currency  The currency of the account.
-     * @param timestamp The creation timestamp of the account.
+     * @param currency     The currency of the account.
+     * @param timestamp    The creation timestamp of the account.
+     * @param interestRate The interest rate for the account.
      */
     public Account(final String currency, final int timestamp, final Double interestRate) {
         this.iban = Utils.generateIBAN();
@@ -48,29 +57,30 @@ public class Account {
         this.timestamp = timestamp;
         this.alias = "nu_e_setat";
         this.minBalance = 0.0;
-        ObjectMapper mapper = new ObjectMapper();
         this.interestRate = interestRate;
         this.accountTransaction = new ObjectMapper().createArrayNode();
         this.discounts = new HashMap<>();
         this.commerciants = new ObjectMapper().createArrayNode();
-        totalSpentSum = 0.0;
+        this.totalSpentSum = 0.0;
     }
 
     /**
-     * function which returns the number of transactions
+     * Returns the number of transactions of a specific type for this account.
      *
-     * @return
+     * @param type The type of transaction (e.g., "credit", "debit").
+     * @return The number of transactions of the specified type.
      */
-    public Integer getNoOfTransactions(String type) {
+    public Integer getNoOfTransactions(final String type) {
         return CreateCommands.createTransactionsNumber(accountTransaction, type);
     }
 
     /**
-     * function which returns the spent amount sum
+     * Returns the total sum of amounts spent on this account for a given commerciant.
      *
-     * @return
+     * @param commerciant The commerciant to filter transactions.
+     * @return The total spending amount for the specified commerciant.
      */
-    public double getSpendingThreshold(Commerciant commerciant) {
+    public double getSpendingThreshold(final Commerciant commerciant) {
         return CreateCommands.createTransactionsAmountSum(accountTransaction, commerciant);
     }
 
@@ -99,7 +109,7 @@ public class Account {
      * @return True if a warning condition exists, false otherwise.
      */
     public boolean checkWarning() {
-        return this.balance - this.minBalance <= ballanceDif;
+        return this.balance - this.minBalance <= BALANCE_DIFF;
     }
 
     /**
@@ -120,62 +130,156 @@ public class Account {
         this.balance -= funds;
     }
 
+    /**
+     * Retrieves account spendings in a HashMap format.
+     * Returns null for the current method implementation.
+     *
+     * @return A map of account spendings.
+     */
     public HashMap<String, Double> getAccountSpendings() {
+        // Placeholder: return actual spendings if implemented
         return null;
     }
 
+    /**
+     * Retrieves account deposits in a HashMap format.
+     * Returns null for the current method implementation.
+     *
+     * @return A map of account deposits.
+     */
     public HashMap<String, Double> getAccountDeposits() {
+        // Placeholder: return actual deposits if implemented
         return null;
     }
 
-    public double getAccountSpending(String email) {
+    /**
+     * Retrieves the account spending for a specific email.
+     *
+     * @param email The email for which to retrieve the spending.
+     * @return The spending for the specified email.
+     */
+    public double getAccountSpending(final String email) {
+        // Placeholder: return actual account spending for email if implemented
         return 0.0;
     }
 
-    public double getAccountDeposit(String account) {
+    /**
+     * Retrieves the account deposit for a specific account.
+     *
+     * @param account The account for which to retrieve the deposit.
+     * @return The deposit for the specified account.
+     */
+    public double getAccountDeposit(final String account) {
+        // Placeholder: return actual account deposit if implemented
         return 0.0;
     }
 
-    public void setOwner(User owner) {
+    /**
+     * Sets the owner of the account.
+     *
+     * @param owner The owner to be set.
+     */
+    public void setOwner(final User owner) {
+        // Placeholder: set owner if implemented
         return;
     }
 
+    /**
+     * Retrieves the spending limit for the account.
+     *
+     * @return The spending limit for the account.
+     */
     public double getSpendingLimit() {
+        // Placeholder: return actual spending limit if implemented
         return 0;
     }
 
+    /**
+     * Retrieves the deposit limit for the account.
+     *
+     * @return The deposit limit for the account.
+     */
     public double getDepositLimit() {
+        // Placeholder: return actual deposit limit if implemented
         return 0;
     }
 
-    public void setSpendingLimit(double spendingLimit) {
+    /**
+     * Sets the spending limit for the account.
+     *
+     * @param spendingLimit The spending limit to be set.
+     */
+    public void setSpendingLimit(final double spendingLimit) {
+        // Placeholder: set spending limit if implemented
         return;
     }
 
-    public void setDepositLimit(double spendingLimit) {
+    /**
+     * Sets the deposit limit for the account.
+     *
+     * @param spendingLimit The deposit limit to be set.
+     */
+    public void setDepositLimit(final double spendingLimit) {
+        // Placeholder: set deposit limit if implemented
         return;
     }
 
+    /**
+     * Retrieves the list of employees associated with the account.
+     *
+     * @return The list of employees.
+     */
     public ArrayList<User> getEmployees() {
+        // Placeholder: return list of employees if implemented
         return null;
     }
 
+    /**
+     * Retrieves the list of managers associated with the account.
+     *
+     * @return The list of managers.
+     */
     public ArrayList<User> getManagers() {
+        // Placeholder: return list of managers if implemented
         return null;
     }
 
+    /**
+     * Retrieves the owner of the account.
+     *
+     * @return The owner of the account.
+     */
     public User getOwner() {
+        // Placeholder: return owner if implemented
         return null;
     }
 
-    public void addUser(User user, String role) {
+    /**
+     * Adds a user with a specified role to the account.
+     *
+     * @param user The user to be added.
+     * @param role The role of the user (e.g., "manager", "employee").
+     */
+    public void addUser(final User user, final String role) {
+        // Placeholder: add user with role if implemented
         return;
     }
 
-    public void accept(BusinessVisitor.BusinessAccountVisitor visitor) {
+    /**
+     * Accepts a business account visitor to perform operations on this account.
+     *
+     * @param visitor The visitor to accept.
+     */
+    public void accept(final BusinessVisitor.BusinessAccountVisitor visitor) {
+        // Placeholder: accept visitor if implemented
         return;
     }
 
+    /**
+     * Returns the type of the account.
+     *
+     * @return The type of the account (e.g., "classic").
+     */
     public String getType() {
         return "classic";
     }

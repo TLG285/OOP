@@ -32,8 +32,9 @@ public final class Pay {
      * @param output        the ArrayNode to store payment responses or errors.
      * @param exchangeRates the exchange rate handler for currency conversion.
      */
-    public static void payOnline(final User user, final Commerciant commerciant, final CommandInput commandInput,
-                                 final ArrayNode output, final ExchangeRate exchangeRates) {
+    public static void payOnline(final User user, final Commerciant commerciant,
+                                 final CommandInput commandInput, final ArrayNode output,
+                                 final ExchangeRate exchangeRates) {
 
         ArrayList<Account> accounts = user.getAccounts();
         for (Account account : accounts) {
@@ -52,7 +53,9 @@ public final class Pay {
                             >= account.getMinBalance() && !card.isFrozen()) {
                         Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
                         assert currentPlan != null;
-                        double amountInRon = commandInput.getAmount() * exchangeRates.findExchangeRate(commandInput.getCurrency(), "RON");
+                        double amountInRon = commandInput.getAmount()
+                                * exchangeRates.findExchangeRate(commandInput.getCurrency(),
+                                        "RON");
                         double commisionRate = currentPlan.getCommision(amountInRon);
                         double commision = exchangedAmount * commisionRate;
                         account.removeFunds(exchangedAmount + commision);
@@ -63,7 +66,9 @@ public final class Pay {
                         response.put("commerciant", commandInput.getCommerciant());
                         user.getTransactions().add(response);
                         account.getAccountTransaction().add(response);
-                        double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(), user, account, commerciant);
+                        double cashbackRate = CashBackFactory.createCashBack(
+                                commerciant.getCashBackStrategy(), user, account,
+                                commerciant);
                         double cashback = exchangedAmount * cashbackRate;
                         account.addFunds(cashback);
                         if (card.getClass().equals(OneTimeCard.class)) {
@@ -102,10 +107,8 @@ public final class Pay {
                         account.getAccountTransaction().add(response);
                         return;
                     }
-                    //cand balanta ajunge sa fie mai mica sau egala decat cea minima
-                    //dam freeze la card
+
                     if (card.isActive()) {
-                        //tranzactia a avut succes, cardul e inca activ
                         return;
                     }
                 }
@@ -122,7 +125,15 @@ public final class Pay {
         output.add(payError);
     }
 
-    public static void businessPayOnline(Card card, Account account, CommandInput commandInput) {
+
+    /**
+     * @param card         The card used for the transaction.
+     * @param account      The account from which the payment is being made.
+     * @param commandInput The details of the payment command, including amount,
+     *                     currency, and timestamp.
+     */
+    public static void businessPayOnline(final Card card, final Account account,
+                                         final CommandInput commandInput) {
         ExchangeRate exchangeRates = BankingInfo.getExchangeRates();
         double rate = exchangeRates.findExchangeRate(commandInput.getCurrency(),
                 account.getCurrency());
@@ -137,11 +148,11 @@ public final class Pay {
                 >= account.getMinBalance() && !card.isFrozen()) {
             Plan currentPlan = ServicePlanFactory.createPlan(owner.getCurrentPlanType());
             assert currentPlan != null;
-            double amountInRon = commandInput.getAmount() * exchangeRates.findExchangeRate(commandInput.getCurrency(), "RON");
+            double amountInRon = commandInput.getAmount()
+                    * exchangeRates.findExchangeRate(commandInput.getCurrency(), "RON");
             double commisionRate = currentPlan.getCommision(amountInRon);
             double commision = exchangedAmount * commisionRate;
             account.removeFunds(exchangedAmount + commision);
-            //punem valoarea in hashmap-ul pentru valori
             ObjectNode response = new ObjectMapper().createObjectNode();
             response.put("timestamp", commandInput.getTimestamp());
             response.put("description", "Card payment");
@@ -150,13 +161,15 @@ public final class Pay {
             owner.getTransactions().add(response);
             account.getAccountTransaction().add(response);
             if (account.getAccountSpendings().containsKey(commandInput.getEmail())) {
-                account.getAccountSpendings().put(commandInput.getEmail(), exchangedAmount +
-                        account.getAccountSpendings().get(commandInput.getEmail()));
+                account.getAccountSpendings().put(commandInput.getEmail(), exchangedAmount
+                        + account.getAccountSpendings().get(commandInput.getEmail()));
             } else {
                 account.getAccountSpendings().put(commandInput.getEmail(), exchangedAmount);
             }
-            Commerciant commerciant = BankingInfo.getCommerciants().get(commandInput.getCommerciant());
-            double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(), owner, account, commerciant);
+            Commerciant commerciant =
+                    BankingInfo.getCommerciants().get(commandInput.getCommerciant());
+            double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(),
+                    owner, account, commerciant);
             double cashback = exchangedAmount * cashbackRate;
             account.addFunds(cashback);
             if (card.getClass().equals(OneTimeCard.class)) {
@@ -195,10 +208,7 @@ public final class Pay {
             account.getAccountTransaction().add(response);
             return;
         }
-        //cand balanta ajunge sa fie mai mica sau egala decat cea minima
-        //dam freeze la card
         if (card.isActive()) {
-            //tranzactia a avut succes, cardul e inca activ
             return;
         }
     }
