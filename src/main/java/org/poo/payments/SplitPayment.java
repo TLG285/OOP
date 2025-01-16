@@ -82,8 +82,8 @@ public class SplitPayment {
                 double commissionRate = currentPlan.getCommision(amountInRon);
                 double commission = forEachExchanged * commissionRate;
                 account.removeFunds(forEachExchanged + commission);
-                recordTransaction(input);
             }
+            recordTransaction(input);
         }
 
 
@@ -114,23 +114,32 @@ public class SplitPayment {
 
         private void recordTransaction(Payment input) {
             // Înregistrarea tranzacției în cont și pentru utilizator
-            ObjectNode splitPaymentDescription = new ObjectMapper().createObjectNode();
-            splitPaymentDescription.put("ecual", input.getAmount());
-            splitPaymentDescription.put("currency", input.getCurrency());
-            splitPaymentDescription.put("description", "Split payment of " + input.getAmount() + " RON");
-            splitPaymentDescription.put("involvedAccounts", String.valueOf(input.getAccounts()));
-            splitPaymentDescription.put("splitPaymentType", input.getType());
-            splitPaymentDescription.put("timestamp", input.getTimestamp());
+            if (input == null) {
+                return;
+            }
+            ObjectNode ecualPaymentDescription = new ObjectMapper().createObjectNode();
+
+            ecualPaymentDescription.put("amount", input.getAmount());
+            ecualPaymentDescription.put("currency", input.getCurrency());
+            ecualPaymentDescription.put("description", "Split payment of " + String.format("%.2f", input.getAmount()) + " " + input.getCurrency());
+            ArrayNode involvedAccounts = new ObjectMapper().createArrayNode();
+            for (String accountIBAN : input.getAccounts()) {
+                involvedAccounts.add(accountIBAN);
+            }
+            ecualPaymentDescription.put("involvedAccounts", involvedAccounts);
+
+            ecualPaymentDescription.put("splitPaymentType", input.getType());
+            ecualPaymentDescription.put("timestamp", input.getTimestamp());
             for (String IBAN : input.getAccounts()) {
                 User user = FindCommands.findUserByIBANAndUsers(IBAN, BankingInfo.getUsers());
                 assert user != null;
                 Account account = FindCommands.findAccountByIBANAndAccounts(IBAN, user.getAccounts());
-                user.getTransactions().add(splitPaymentDescription);
-                account.getAccountTransaction().add(splitPaymentDescription);
+                user.getTransactions().add(ecualPaymentDescription);
+                account.getAccountTransaction().add(ecualPaymentDescription);
                 user.setTransactions(SortCommands.sortJsonByTimestamp(user.getTransactions()));
                 account.setAccountTransaction(SortCommands.sortJsonByTimestamp(account.getAccountTransaction()));
-            }
 
+            }
         }
     }
 

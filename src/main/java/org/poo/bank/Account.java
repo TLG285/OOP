@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.poo.businessaccounts.BusinessVisitor;
 import org.poo.commands.CreateCommands;
+import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 import org.poo.utils.Utils;
 
@@ -28,7 +29,7 @@ public class Account {
     private ArrayNode accountTransaction;
     private HashMap<String, ArrayList<Double>> discounts;
     private Double totalSpentSum;
-    private ArrayNode transactions;
+    private ArrayNode commerciants;
 
     public Account() {
     }
@@ -48,10 +49,10 @@ public class Account {
         this.alias = "nu_e_setat";
         this.minBalance = 0.0;
         ObjectMapper mapper = new ObjectMapper();
-        transactions = mapper.createArrayNode();
         this.interestRate = interestRate;
         this.accountTransaction = new ObjectMapper().createArrayNode();
         this.discounts = new HashMap<>();
+        this.commerciants = new ObjectMapper().createArrayNode();
         totalSpentSum = 0.0;
     }
 
@@ -61,7 +62,7 @@ public class Account {
      * @return
      */
     public Integer getNoOfTransactions(String type) {
-        return CreateCommands.createTransactionsNumber(transactions, type);
+        return CreateCommands.createTransactionsNumber(accountTransaction, type);
     }
 
     /**
@@ -69,8 +70,8 @@ public class Account {
      *
      * @return
      */
-    public double getSpendingThreshold() {
-        return CreateCommands.createTransactionsAmountSum(transactions);
+    public double getSpendingThreshold(Commerciant commerciant) {
+        return CreateCommands.createTransactionsAmountSum(accountTransaction, commerciant);
     }
 
     /**
@@ -116,7 +117,7 @@ public class Account {
      * @param funds The amount of funds to be removed.
      */
     public void removeFunds(final double funds) {
-        this.balance = Math.round((this.balance - funds) * 1000.0) / 1000.0;
+        this.balance -= funds;
     }
 
     public HashMap<String, Double> getAccountSpendings() {

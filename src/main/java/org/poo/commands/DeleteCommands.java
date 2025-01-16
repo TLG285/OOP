@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Account;
 import org.poo.bank.Card;
+import org.poo.businessaccounts.BusinessAccount;
 import org.poo.entities.User;
 
 public final class DeleteCommands {
@@ -20,7 +21,7 @@ public final class DeleteCommands {
         ObjectNode deleteAccount = mapper.createObjectNode();
         for (int i = 0; i < user.getAccounts().size(); i++) {
             Account account = user.getAccounts().get(i);
-            if (account.getIban().equals(iban)) {
+            if (account.getIban().equals(iban) && !account.getClass().equals(BusinessAccount.class)) {
                 deleteAccount.put("command", "deleteAccount");
                 ObjectNode deleteContent = mapper.createObjectNode();
                 if (account.getBalance() == 0) {

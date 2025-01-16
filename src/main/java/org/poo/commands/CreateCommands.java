@@ -178,11 +178,15 @@ public final class CreateCommands {
      * @param transactions
      * @return
      */
-    public static double createTransactionsAmountSum(final ArrayNode transactions) {
+    public static double createTransactionsAmountSum(final ArrayNode transactions, Commerciant commerciant) {
         double totalAmount = 0;
         for (JsonNode transaction : transactions) {
-            if (transaction.has("amount") && transaction.get("amount").isNumber()) {
-                totalAmount += transaction.get("amount").asDouble();
+            if (transaction.has("amount") && transaction.has("commerciant")) {
+                HashMap<String, Commerciant> commerciants = BankingInfo.getCommerciants();
+                String commerciantName = transaction.get("commerciant").asText();
+                if (commerciant.getCommerciant().equals(commerciantName)) {
+                    totalAmount += transaction.get("amount").asDouble();
+                }
             }
         }
         return totalAmount;

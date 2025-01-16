@@ -24,7 +24,15 @@ public class BusinessCommands {
 
     public static void changeSpendingLimit(CommandInput input, ArrayNode output) {
         Account account = BankingInfo.getBussinessAccounts().get(input.getAccount());
+        if (account == null) {
+            System.out.println("nu se poate atribui spendingLimit, contul nu exista");
+            return;
+        }
         User owner = account.getOwner();
+        if (owner == null) {
+            System.out.println("nu se poate atribui spendingLimit, owner-ul nu exista");
+            return;
+        }
         if (owner.getEmail().equals(input.getEmail())) {
             account.setSpendingLimit(input.getAmount());
         } else {
@@ -46,6 +54,20 @@ public class BusinessCommands {
     }
 
     public static void businessReport(CommandInput input, ArrayNode output) {
+        switch (input.getType()) {
+            case "transaction":
+                businessReportTransaction(input, output);
+                break;
+            case "commerciant":
+                businessReportCommerciant(input, output);
+                break;
+            default:
+                System.out.println("nu exista acest tip de tranzactie");
+                break;
+        }
+    }
+
+    public static void businessReportTransaction(CommandInput input, ArrayNode output) {
         Account account = BankingInfo.getBussinessAccounts().get(input.getAccount());
         ObjectNode businessReportNode = new ObjectMapper().createObjectNode();
         businessReportNode.put("command", input.getCommand());
@@ -73,8 +95,10 @@ public class BusinessCommands {
         for (User user : account.getEmployees()) {
             ObjectNode managerNode = new ObjectMapper().createObjectNode();
             managerNode.put("username", user.getLastName() + " " + user.getFirstName());
-            managerNode.put("spent", user.getBusinessSpent());
-            managerNode.put("deposited", user.getBusinessDeposited());
+            totalSpent += account.getAccountSpending(user.getEmail());
+            managerNode.put("spent", account.getAccountSpending(user.getEmail()));
+            managerNode.put("deposited", account.getAccountDeposit(user.getEmail()));
+            totalDeposit += account.getAccountDeposit(user.getEmail());
             employeesArray.add(managerNode);
         }
         outputNode.put("employees", employeesArray);
@@ -82,6 +106,23 @@ public class BusinessCommands {
         outputNode.put("total deposited", totalDeposit);
         businessReportNode.put("output", outputNode);
         businessReportNode.put("command", input.getCommand());
+        businessReportNode.put("timestamp", input.getTimestamp());
+        output.add(businessReportNode);
+    }
+
+    public static void businessReportCommerciant(CommandInput input, ArrayNode output) {
+        Account account = BankingInfo.getBussinessAccounts().get(input.getAccount());
+        ObjectNode businessReportNode = new ObjectMapper().createObjectNode();
+        businessReportNode.put("command", input.getCommand());
+        ObjectNode outputNode = new ObjectMapper().createObjectNode();
+        outputNode.put("IBAN", account.getIban());
+        outputNode.put("balance", account.getBalance());
+        outputNode.put("commerciants", account.getCommerciants());
+        outputNode.put("currency", account.getCurrency());
+        outputNode.put("spending limit", account.getSpendingLimit());
+        outputNode.put("deposit limit", account.getDepositLimit());
+        outputNode.put("statistics type", "commerciant");
+        businessReportNode.put("output", outputNode);
         businessReportNode.put("timestamp", input.getTimestamp());
         output.add(businessReportNode);
     }

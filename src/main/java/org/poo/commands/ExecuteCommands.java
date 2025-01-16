@@ -53,7 +53,7 @@ public final class ExecuteCommands {
             ArrayList<Payment> payments = BankingInfo.getPayments();
             CommandInput command = commands[i];
             HashMap<String, Account> accounts = BankingInfo.getBussinessAccounts();
-            if (command.getTimestamp() == 177) {
+            if (command.getTimestamp() == 201) {
                 System.out.println("ceva");
             }
             switch (command.getCommand()) {
@@ -82,7 +82,7 @@ public final class ExecuteCommands {
                 case "upgradePlan" ->
                         ServicePlanUpgrade.Upgrade(command, users, output, exchangeRates);
                 case "cashWithdrawal" -> executeCashWithdraw(command, users, output, exchangeRates);
-                case "acceptSplitPayment" -> AcceptSplitPayment.execute(command);
+                case "acceptSplitPayment" -> AcceptSplitPayment.execute(command, output);
                 case "rejectSplitPayment" -> RejectSplitPayment.execute(command, output);
                 case "addNewBusinessAssociate" -> BusinessCommands.addNewBusinessAssociate(command);
                 case "changeSpendingLimit" -> BusinessCommands.changeSpendingLimit(command, output);

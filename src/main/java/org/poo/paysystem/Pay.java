@@ -8,19 +8,14 @@ import org.poo.bank.BankingInfo;
 import org.poo.bank.Card;
 import org.poo.bank.OneTimeCard;
 import org.poo.cashback.CashBackFactory;
-import org.poo.cashback.ValidateCashBack;
-import org.poo.commands.CreateCommands;
 import org.poo.commands.ExchangeRate;
 import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
-import org.poo.fileio.CommerciantInput;
-import org.poo.find.FindCommands;
 import org.poo.serviceplan.Plan;
 import org.poo.serviceplan.ServicePlanFactory;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 
 public final class Pay {
     private Pay() {
@@ -62,16 +57,15 @@ public final class Pay {
                         double commision = exchangedAmount * commisionRate;
                         account.removeFunds(exchangedAmount + commision);
                         ObjectNode response = new ObjectMapper().createObjectNode();
-                        double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(), user, commerciant, amountInRon);
-                        double cashback = exchangedAmount * cashbackRate;
-                        account.addFunds(cashback);
-                        double amount = exchangedAmount;
                         response.put("timestamp", commandInput.getTimestamp());
                         response.put("description", "Card payment");
-                        response.put("amount", amount);
+                        response.put("amount", exchangedAmount);
                         response.put("commerciant", commandInput.getCommerciant());
                         user.getTransactions().add(response);
                         account.getAccountTransaction().add(response);
+                        double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(), user, account, commerciant);
+                        double cashback = exchangedAmount * cashbackRate;
+                        account.addFunds(cashback);
                         if (card.getClass().equals(OneTimeCard.class)) {
                             ObjectNode destroyCardNotify = new ObjectMapper().createObjectNode();
                             destroyCardNotify.put("account", account.getIban());
@@ -146,28 +140,25 @@ public final class Pay {
             double amountInRon = commandInput.getAmount() * exchangeRates.findExchangeRate(commandInput.getCurrency(), "RON");
             double commisionRate = currentPlan.getCommision(amountInRon);
             double commision = exchangedAmount * commisionRate;
-            User associateUser = FindCommands.findUserByEmail(commandInput.getEmail(), BankingInfo.getUsers());
             account.removeFunds(exchangedAmount + commision);
             //punem valoarea in hashmap-ul pentru valori
-
+            ObjectNode response = new ObjectMapper().createObjectNode();
+            response.put("timestamp", commandInput.getTimestamp());
+            response.put("description", "Card payment");
+            response.put("amount", exchangedAmount);
+            response.put("commerciant", commandInput.getCommerciant());
+            owner.getTransactions().add(response);
+            account.getAccountTransaction().add(response);
             if (account.getAccountSpendings().containsKey(commandInput.getEmail())) {
                 account.getAccountSpendings().put(commandInput.getEmail(), exchangedAmount +
                         account.getAccountSpendings().get(commandInput.getEmail()));
             } else {
                 account.getAccountSpendings().put(commandInput.getEmail(), exchangedAmount);
             }
-            ObjectNode response = new ObjectMapper().createObjectNode();
             Commerciant commerciant = BankingInfo.getCommerciants().get(commandInput.getCommerciant());
-            double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(), owner, commerciant, amountInRon);
+            double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(), owner, account, commerciant);
             double cashback = exchangedAmount * cashbackRate;
             account.addFunds(cashback);
-            double amount = CreateCommands.createFormatAmount(exchangedAmount);
-            response.put("timestamp", commandInput.getTimestamp());
-            response.put("description", "Card payment");
-            response.put("amount", amount);
-            response.put("commerciant", commandInput.getCommerciant());
-            owner.getTransactions().add(response);
-            account.getAccountTransaction().add(response);
             if (card.getClass().equals(OneTimeCard.class)) {
                 ObjectNode destroyCardNotify = new ObjectMapper().createObjectNode();
                 destroyCardNotify.put("account", account.getIban());

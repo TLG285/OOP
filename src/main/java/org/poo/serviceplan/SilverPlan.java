@@ -15,9 +15,9 @@ public class SilverPlan extends Plan {
         int MAX_TRESHOLD = 500;
         if (amount < MED_TRESHOLD && amount > MIN_TRESHOLD) {
             return 0.3 / 100;
-        } else if (amount > MED_TRESHOLD && amount < MAX_TRESHOLD) {
+        } else if (amount >= MED_TRESHOLD && amount < MAX_TRESHOLD) {
             return 0.4 / 100;
-        } else if (amount > MAX_TRESHOLD) {
+        } else if (amount >= MAX_TRESHOLD) {
             return 0.5 / 100;
         } else return 0.0;
     }

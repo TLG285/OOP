@@ -51,7 +51,33 @@ public final class SendMoney {
         }
         //iteram prin useri si cautam user-ul care are alias-ul corespunzator in cazul in
         //care account sau receiver nu a fost gasit
-        if (account == null || receiver == null ) {
+        Commerciant commerciantReceiver = null;
+        if (receiver == null) {
+            for (String Key : BankingInfo.getCommerciants().keySet()) {
+                Commerciant commerciant = BankingInfo.getCommerciants().get(Key);
+                if (commerciant.getAccount().equals(receiverIBAN)) {
+                    commerciantReceiver = commerciant;
+                    break;
+                }
+            }
+            if (commerciantReceiver == null) {
+                ObjectNode sendMoney = new ObjectMapper().createObjectNode();
+                sendMoney.put("command", "sendMoney");
+                ObjectNode outputDetails = new ObjectMapper().createObjectNode();
+                outputDetails.put("description", "User not found");
+                outputDetails.put("timestamp", input.getTimestamp());
+                sendMoney.put("output", outputDetails);
+                sendMoney.put("timestamp", input.getTimestamp());
+                output.add(sendMoney);
+                return;
+            }
+        }
+        if (commerciantReceiver != null) {
+            System.out.println("exista comerciant");
+            sendMoneyToCommerciant(currentUser, account, input, exchangeRates, commerciantReceiver, output);
+            return;
+        }
+        if (account == null || receiver == null) {
             ObjectNode sendMoney = new ObjectMapper().createObjectNode();
             sendMoney.put("command", "sendMoney");
             ObjectNode outputDetails = new ObjectMapper().createObjectNode();
@@ -61,31 +87,6 @@ public final class SendMoney {
             sendMoney.put("timestamp", input.getTimestamp());
             output.add(sendMoney);
             return;
-        }
-
-        Commerciant commerciantReceiver = null;
-        if(receiver.getCurrency() == null){
-            for(String Key : BankingInfo.getCommerciants().keySet()) {
-                Commerciant commerciant = BankingInfo.getCommerciants().get(Key);
-                if(commerciant.getAccount().equals(receiverIBAN)) {
-                    commerciantReceiver = commerciant;
-                    break;
-                }
-            }
-            if(commerciantReceiver == null) {
-                ObjectNode sendMoney = new ObjectMapper().createObjectNode();
-                sendMoney.put("command", "sendMoney");
-                ObjectNode outputDetails = new ObjectMapper().createObjectNode();
-                outputDetails.put("description", "Commerciant not found");
-                outputDetails.put("timestamp", input.getTimestamp());
-                sendMoney.put("output", outputDetails);
-                sendMoney.put("timestamp", input.getTimestamp());
-                output.add(sendMoney);
-                return;
-            }
-        }
-        if(commerciantReceiver != null) {
-            System.out.println("exista comerciant");
         }
         double conversionRate =
                 exchangeRates.findExchangeRate(account.getCurrency(), receiver.getCurrency());
@@ -98,7 +99,7 @@ public final class SendMoney {
         assert currentPlan != null;
         double amountInRon = input.getAmount() * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
         double commisionRate = currentPlan.getCommision(amountInRon);
-        double commision = conversionAmount * commisionRate;
+        double commision = input.getAmount() * commisionRate;
         if (account.getBalance() - input.getAmount() - commision >= 0) {
             account.removeFunds(input.getAmount() + commision);
             receiver.addFunds(conversionAmount);
@@ -135,6 +136,37 @@ public final class SendMoney {
         }
     }
 
+    public static void sendMoneyToCommerciant(User currentUser, Account account, final CommandInput input, final ExchangeRate exchangeRates, Commerciant commerciant, ArrayNode output) {
+        String accountIBAN = input.getAccount();
+        //trebuie sa verific daca se poate trimite suma de bani
+        ObjectMapper mapper = new ObjectMapper();
+        ObjectNode sendInfo = mapper.createObjectNode();
+        Plan currentPlan = ServicePlanFactory.createPlan(currentUser.getCurrentPlanType());
+        assert currentPlan != null;
+        double amountInRon = input.getAmount() * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
+        double commisionRate = currentPlan.getCommision(amountInRon);
+        double commision = input.getAmount() * commisionRate;
+        if (account.getBalance() - input.getAmount() - commision >= 0) {
+            account.removeFunds(input.getAmount() + commision);
+            if (account.getIban().equals(accountIBAN)) {
+                sendInfo.put("amount",
+                        CreateCommands.createStringAmount(input.getAmount(),
+                                account.getCurrency()));
+                sendInfo.put("description", input.getDescription());
+                sendInfo.put("receiverIBAN", input.getReceiver());
+                sendInfo.put("senderIBAN", input.getAccount());
+                sendInfo.put("timestamp", input.getTimestamp());
+                sendInfo.put("transferType", "sent");
+                currentUser.getTransactions().add(sendInfo);
+                account.getAccountTransaction().add(sendInfo);
+            }
+        } else {
+            sendInfo.put("description", "Insufficient funds");
+            sendInfo.put("timestamp", input.getTimestamp());
+            currentUser.getTransactions().add(sendInfo);
+            account.getAccountTransaction().add(sendInfo);
+        }
+    }
 
 
 //    /**
