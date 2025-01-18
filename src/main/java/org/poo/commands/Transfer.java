@@ -44,7 +44,7 @@ public final class Transfer {
         double commissionRate = currentPlan.getCommision(amountInRon);
         double commission = amount * commissionRate;
 
-        from.removeFunds(amount + commission);
+        from.removeFunds(amount );
         to.addFunds(amount * rateFromTo);
 
         return "Sufficient funds";

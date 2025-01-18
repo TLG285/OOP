@@ -70,6 +70,11 @@ public final class ServicePlanUpgrade {
         ServicePlanFactory.PlanType currentType = user.getCurrentPlanType();
         double rate = exchangeRate.findExchangeRate("RON", account.getCurrency());
         if (currentType.equals(ServicePlanFactory.PlanType.silver)) {
+            ObjectNode descriptionNode = new ObjectMapper().createObjectNode();
+            descriptionNode.put("description","The user already has the silver plan.");
+            descriptionNode.put("timestamp", timestamp);
+            user.getTransactions().add(descriptionNode);
+            account.getAccountTransaction().add(descriptionNode);
             System.out.println("planul e deja silver");
         } else if (account.getBalance() < SILVER_AMOUNT * rate) {
             ObjectNode silverUpgrade = new ObjectMapper().createObjectNode();

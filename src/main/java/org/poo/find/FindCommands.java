@@ -51,10 +51,10 @@ public final class FindCommands {
      * @param currency the currency to search for
      * @param accounts the list of {@link Account} objects to search through
      */
-    public static Account findFirstAccountByCurrency(final String currency,
-                                                     final ArrayList<Account> accounts) {
+    public static Account findFirstClasicAccountByCurrency(final String currency,
+                                                           final ArrayList<Account> accounts) {
         for (Account account : accounts) {
-            if (account.getCurrency().equals(currency)) {
+            if (account.getCurrency().equals(currency) && account.getType().equals("classic")) {
                 return account;
             }
         }

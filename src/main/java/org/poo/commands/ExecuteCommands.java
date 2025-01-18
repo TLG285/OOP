@@ -56,6 +56,9 @@ public final class ExecuteCommands {
             ArrayList<Payment> payments = BankingInfo.getPayments();
             CommandInput command = commands[i];
             HashMap<String, Account> accounts = BankingInfo.getBussinessAccounts();
+            if (command.getTimestamp() == 197) {
+                System.out.println("eroare");
+            }
             switch (command.getCommand()) {
                 case "printUsers" -> executePrintUsers(users, output, command);
                 case "printTransactions" -> executePrintTransactions(users, output, command);
@@ -376,7 +379,7 @@ public final class ExecuteCommands {
         User user = FindCommands.findUserByIbanAndUsers(command.getAccount(), users);
         Account account = FindCommands.findAccountByIbanAndAccounts(command.getAccount(),
                 user.getAccounts());
-        Account beneficiaryAccount = FindCommands.findFirstAccountByCurrency(command.getCurrency(),
+        Account beneficiaryAccount = FindCommands.findFirstClasicAccountByCurrency(command.getCurrency(),
                 user.getAccounts());
         Double amount = command.getAmount();
         if (!account.getType().equals("savings")) {
@@ -404,6 +407,16 @@ public final class ExecuteCommands {
             //trebuie sa acut primul cont care are currency-ul dat ca parametru in comanda
             Transfer.transferBetweenAccounts(user, account,
                     beneficiaryAccount, amount, exchangeRate);
+            ObjectNode descriptionNode = new ObjectMapper().createObjectNode();
+            descriptionNode.put("amount", amount);
+            descriptionNode.put("classicAccountIBAN", beneficiaryAccount.getIban());
+            descriptionNode.put("savingsAccountIBAN", account.getIban());
+            descriptionNode.put("description", "Savings withdrawal");
+            descriptionNode.put("timestamp", command.getTimestamp());
+            user.getTransactions().add(descriptionNode);
+            account.getAccountTransaction().add(descriptionNode);
+            user.getTransactions().add(descriptionNode);
+            beneficiaryAccount.getAccountTransaction().add(descriptionNode);
         } else {
             ObjectNode descrption = new ObjectMapper().createObjectNode();
             descrption.put("description", "You don't have the minimum age required.");
