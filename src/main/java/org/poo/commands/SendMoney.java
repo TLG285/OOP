@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.poo.bank.Account;
 import org.poo.bank.BankingInfo;
+import org.poo.cashback.CashBackFactory;
 import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
@@ -74,7 +75,6 @@ public final class SendMoney {
             }
         }
         if (commerciantReceiver != null) {
-            System.out.println("exista comerciant");
             sendMoneyToCommerciant(currentUser, account, input, exchangeRates,
                     commerciantReceiver, output);
             return;
@@ -143,20 +143,20 @@ public final class SendMoney {
      * It checks for sufficient funds, calculates the commission,
      * and updates the transaction history.
      *
-     * @param currentUser The user initiating the transaction.
+     * @param user The user initiating the transaction.
      * @param account The user's account.
      * @param input The details of the transaction.
      * @param exchangeRates The exchange rate service for currency conversions.
      * @param commerciant The commercant receiving the money.
      * @param output The output array for transaction details.
      */
-    public static void sendMoneyToCommerciant(final User currentUser, final Account account,
+    public static void sendMoneyToCommerciant(final User user, final Account account,
                             final CommandInput input, final ExchangeRate exchangeRates,
                             final Commerciant commerciant, final ArrayNode output) {
         String accountIBAN = input.getAccount();
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode sendInfo = mapper.createObjectNode();
-        Plan currentPlan = ServicePlanFactory.createPlan(currentUser.getCurrentPlanType());
+        Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
         assert currentPlan != null;
         double amountInRon = input.getAmount() * exchangeRates.findExchangeRate(
                 account.getCurrency(), "RON");
@@ -173,13 +173,18 @@ public final class SendMoney {
                 sendInfo.put("senderIBAN", input.getAccount());
                 sendInfo.put("timestamp", input.getTimestamp());
                 sendInfo.put("transferType", "sent");
-                currentUser.getTransactions().add(sendInfo);
+                user.getTransactions().add(sendInfo);
                 account.getAccountTransaction().add(sendInfo);
+                double cashbackRate = CashBackFactory.createCashBack(
+                        commerciant.getCashBackStrategy(), user, account,
+                        commerciant);
+                double cashback = input.getAmount()  * cashbackRate;
+                account.addFunds(cashback);
             }
         } else {
             sendInfo.put("description", "Insufficient funds");
             sendInfo.put("timestamp", input.getTimestamp());
-            currentUser.getTransactions().add(sendInfo);
+            user.getTransactions().add(sendInfo);
             account.getAccountTransaction().add(sendInfo);
         }
     }

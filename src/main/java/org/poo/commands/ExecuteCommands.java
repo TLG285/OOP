@@ -56,7 +56,7 @@ public final class ExecuteCommands {
             ArrayList<Payment> payments = BankingInfo.getPayments();
             CommandInput command = commands[i];
             HashMap<String, Account> accounts = BankingInfo.getBussinessAccounts();
-            if (command.getTimestamp() == 197) {
+            if (command.getTimestamp() == 802) {
                 System.out.println("eroare");
             }
             switch (command.getCommand()) {

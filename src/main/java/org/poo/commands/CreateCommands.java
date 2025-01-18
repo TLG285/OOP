@@ -158,6 +158,13 @@ public final class CreateCommands {
                     totalAmount += transaction.get("amount").asDouble();
                 }
             }
+            if (transaction.has("receiverIBAN") && transaction.has("transferType")
+                    && transaction.has("amount")) {
+                String amountString = transaction.get("amount").asText();
+                String numericPart = amountString.substring(0, amountString.length() - 4);
+                double value = Double.parseDouble(numericPart);
+                totalAmount += value;
+            }
         }
         return totalAmount;
     }
@@ -173,7 +180,7 @@ public final class CreateCommands {
         int transactionsNumber = 0;
         HashMap<String, Commerciant> commerciants = BankingInfo.getCommerciants();
         for (JsonNode transaction : transactions) {
-            if (transaction.has("amount") && transaction.get("amount").isNumber()) {
+            if (transaction.has("amount") && transaction.get("amount").isNumber() && transaction.has("commerciant")) {
                 Commerciant commerciant = commerciants.get(transaction.get("commerciant").asText());
                 if (commerciant.getType().equals(type)) {
                     transactionsNumber += 1;

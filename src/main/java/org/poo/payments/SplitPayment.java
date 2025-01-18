@@ -106,11 +106,9 @@ public final class SplitPayment {
                 Plan currentPlan = ServicePlanFactory.createPlan(user.getCurrentPlanType());
                 double amountInRon = input.getAmount()
                         * exchangeRates.findExchangeRate(account.getCurrency(), "RON");
-                double commissionRate = currentPlan.getCommision(amountInRon);
-                double commission = forEachExchanged * commissionRate;
-                account.removeFunds(forEachExchanged + commission);
+                account.removeFunds(forEachExchanged);
             }
-            recordTransaction(input,forEachAmount);
+            recordTransaction(input, forEachAmount);
         }
 
         /**
@@ -155,13 +153,13 @@ public final class SplitPayment {
          *
          * @param input The payment details.
          */
-        private void recordTransaction(final Payment input,double amount) {
+        private void recordTransaction(final Payment input, double amount) {
             if (input == null) {
                 return;
             }
             ObjectNode ecualPaymentDescription = new ObjectMapper().createObjectNode();
 
-            ecualPaymentDescription.put("amount",amount);
+            ecualPaymentDescription.put("amount", amount);
             ecualPaymentDescription.put("currency", input.getCurrency());
             ecualPaymentDescription.put("description", "Split payment of "
                     + String.format("%.2f", input.getAmount()) + " " + input.getCurrency());
