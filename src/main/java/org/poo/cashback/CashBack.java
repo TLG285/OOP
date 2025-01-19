@@ -83,8 +83,7 @@ public class CashBack {
             Double amountInRon = amount * BankingInfo.getExchangeRates().findExchangeRate(
                     account.getCurrency(), "RON");
             switch (user.getCurrentPlanType()) {
-                case standard:
-                case student:
+                case standard, student:
                     return executeStandardCashBack(amountInRon);
                 case silver:
                     return executeSilverCashBack(amountInRon);

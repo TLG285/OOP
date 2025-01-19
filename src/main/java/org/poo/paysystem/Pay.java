@@ -12,6 +12,7 @@ import org.poo.commands.ExchangeRate;
 import org.poo.entities.Commerciant;
 import org.poo.entities.User;
 import org.poo.fileio.CommandInput;
+import org.poo.find.FindCommands;
 import org.poo.serviceplan.Plan;
 import org.poo.serviceplan.ServicePlanFactory;
 
@@ -55,7 +56,7 @@ public final class Pay {
                         assert currentPlan != null;
                         double amountInRon = commandInput.getAmount()
                                 * exchangeRates.findExchangeRate(commandInput.getCurrency(),
-                                        "RON");
+                                "RON");
                         double commisionRate = currentPlan.getCommision(amountInRon);
                         double commision = exchangedAmount * commisionRate;
                         account.removeFunds(exchangedAmount + commision);
@@ -139,6 +140,8 @@ public final class Pay {
                 account.getCurrency());
         User owner = account.getOwner();
         double exchangedAmount = commandInput.getAmount() * rate;
+        User payingUser = FindCommands.findUserByEmail(commandInput.getEmail(),
+                BankingInfo.getUsers());
         if (account.getBalance() - exchangedAmount < 0) {
             ObjectNode response = new ObjectMapper().createObjectNode();
             response.put("timestamp", commandInput.getTimestamp());
@@ -146,51 +149,17 @@ public final class Pay {
         }
         if (account.getBalance() - exchangedAmount
                 >= account.getMinBalance() && !card.isFrozen()) {
-            Plan currentPlan = ServicePlanFactory.createPlan(owner.getCurrentPlanType());
-            assert currentPlan != null;
             double amountInRon = commandInput.getAmount()
-                    * exchangeRates.findExchangeRate(commandInput.getCurrency(), "RON");
-            double commisionRate = currentPlan.getCommision(amountInRon);
-            double commision = exchangedAmount * commisionRate;
-            account.removeFunds(exchangedAmount + commision);
-            ObjectNode response = new ObjectMapper().createObjectNode();
-            response.put("timestamp", commandInput.getTimestamp());
-            response.put("description", "Card payment");
-            response.put("amount", exchangedAmount);
-            response.put("commerciant", commandInput.getCommerciant());
-            owner.getTransactions().add(response);
-            account.getAccountTransaction().add(response);
-            if (account.getAccountSpendings().containsKey(commandInput.getEmail())) {
-                account.getAccountSpendings().put(commandInput.getEmail(), exchangedAmount
-                        + account.getAccountSpendings().get(commandInput.getEmail()));
-            } else {
-                account.getAccountSpendings().put(commandInput.getEmail(), exchangedAmount);
+                    * BankingInfo.getExchangeRates().findExchangeRate(commandInput.getCurrency(),
+                    "RON");
+            if (owner.getEmail().equals(commandInput.getEmail())
+                    || account.getManagers().contains(payingUser)) {
+                authorisedPay(card, account, commandInput, owner, exchangeRates, exchangedAmount);
+            } else if (account.getEmployees().contains(payingUser)
+                    && account.getSpendingLimit() >= amountInRon) {
+                authorisedPay(card, account, commandInput, owner, exchangeRates, exchangedAmount);
             }
-            Commerciant commerciant =
-                    BankingInfo.getCommerciants().get(commandInput.getCommerciant());
-            double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(),
-                    owner, account, commerciant);
-            double cashback = exchangedAmount * cashbackRate;
-            account.addFunds(cashback);
-            if (card.getClass().equals(OneTimeCard.class)) {
-                ObjectNode destroyCardNotify = new ObjectMapper().createObjectNode();
-                destroyCardNotify.put("account", account.getIban());
-                destroyCardNotify.put("card", card.getCardNumber());
-                destroyCardNotify.put("cardHolder", owner.getEmail());
-                destroyCardNotify.put("description", "The card has been destroyed");
-                destroyCardNotify.put("timestamp", commandInput.getTimestamp());
-                owner.getTransactions().add(destroyCardNotify);
-                account.getAccountTransaction().add(destroyCardNotify);
-                card.generateNewCard();
-                ObjectNode createCardNotify = new ObjectMapper().createObjectNode();
-                createCardNotify.put("account", account.getIban());
-                createCardNotify.put("card", card.getCardNumber());
-                createCardNotify.put("cardHolder", owner.getEmail());
-                createCardNotify.put("description", "New card created");
-                createCardNotify.put("timestamp", commandInput.getTimestamp());
-                owner.getTransactions().add(createCardNotify);
-                account.getAccountTransaction().add(createCardNotify);
-            }
+
             return;
         }
 
@@ -211,6 +180,58 @@ public final class Pay {
         if (card.isActive()) {
             return;
         }
+    }
+
+    private static void authorisedPay(final Card card, final Account account,
+                                      final CommandInput commandInput, final User owner,
+                                      final ExchangeRate exchangeRates,
+                                      final double exchangedAmount) {
+        Plan currentPlan = ServicePlanFactory.createPlan(owner.getCurrentPlanType());
+        assert currentPlan != null;
+        double amountInRon = commandInput.getAmount()
+                * exchangeRates.findExchangeRate(commandInput.getCurrency(), "RON");
+        double commisionRate = currentPlan.getCommision(amountInRon);
+        double commision = exchangedAmount * commisionRate;
+        account.removeFunds(exchangedAmount + commision);
+        ObjectNode response = new ObjectMapper().createObjectNode();
+        response.put("timestamp", commandInput.getTimestamp());
+        response.put("description", "Card payment");
+        response.put("amount", exchangedAmount);
+        response.put("commerciant", commandInput.getCommerciant());
+        owner.getTransactions().add(response);
+        account.getAccountTransaction().add(response);
+        if (account.getAccountSpendings().containsKey(commandInput.getEmail())) {
+            account.getAccountSpendings().put(commandInput.getEmail(), exchangedAmount
+                    + account.getAccountSpendings().get(commandInput.getEmail()));
+        } else {
+            account.getAccountSpendings().put(commandInput.getEmail(), exchangedAmount);
+        }
+        Commerciant commerciant =
+                BankingInfo.getCommerciants().get(commandInput.getCommerciant());
+        double cashbackRate = CashBackFactory.createCashBack(commerciant.getCashBackStrategy(),
+                owner, account, commerciant);
+        double cashback = exchangedAmount * cashbackRate;
+        account.addFunds(cashback);
+        if (card.getClass().equals(OneTimeCard.class)) {
+            ObjectNode destroyCardNotify = new ObjectMapper().createObjectNode();
+            destroyCardNotify.put("account", account.getIban());
+            destroyCardNotify.put("card", card.getCardNumber());
+            destroyCardNotify.put("cardHolder", owner.getEmail());
+            destroyCardNotify.put("description", "The card has been destroyed");
+            destroyCardNotify.put("timestamp", commandInput.getTimestamp());
+            owner.getTransactions().add(destroyCardNotify);
+            account.getAccountTransaction().add(destroyCardNotify);
+            card.generateNewCard();
+            ObjectNode createCardNotify = new ObjectMapper().createObjectNode();
+            createCardNotify.put("account", account.getIban());
+            createCardNotify.put("card", card.getCardNumber());
+            createCardNotify.put("cardHolder", owner.getEmail());
+            createCardNotify.put("description", "New card created");
+            createCardNotify.put("timestamp", commandInput.getTimestamp());
+            owner.getTransactions().add(createCardNotify);
+            account.getAccountTransaction().add(createCardNotify);
+        }
+
     }
 
 }

@@ -56,9 +56,6 @@ public final class ExecuteCommands {
             ArrayList<Payment> payments = BankingInfo.getPayments();
             CommandInput command = commands[i];
             HashMap<String, Account> accounts = BankingInfo.getBussinessAccounts();
-            if (command.getTimestamp() == 802) {
-                System.out.println("eroare");
-            }
             switch (command.getCommand()) {
                 case "printUsers" -> executePrintUsers(users, output, command);
                 case "printTransactions" -> executePrintTransactions(users, output, command);
@@ -379,8 +376,8 @@ public final class ExecuteCommands {
         User user = FindCommands.findUserByIbanAndUsers(command.getAccount(), users);
         Account account = FindCommands.findAccountByIbanAndAccounts(command.getAccount(),
                 user.getAccounts());
-        Account beneficiaryAccount = FindCommands.findFirstClasicAccountByCurrency(command.getCurrency(),
-                user.getAccounts());
+        Account beneficiaryAccount = FindCommands.findFirstClasicAccountByCurrency(
+                command.getCurrency(), user.getAccounts());
         Double amount = command.getAmount();
         if (!account.getType().equals("savings")) {
             ObjectNode descrption = new ObjectMapper().createObjectNode();

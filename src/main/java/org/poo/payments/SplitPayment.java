@@ -153,7 +153,7 @@ public final class SplitPayment {
          *
          * @param input The payment details.
          */
-        private void recordTransaction(final Payment input, double amount) {
+        private void recordTransaction(final Payment input, final double amount) {
             if (input == null) {
                 return;
             }

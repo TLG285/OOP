@@ -149,6 +149,7 @@ public final class CreateCommands {
      */
     public static double createTransactionsAmountSum(final ArrayNode transactions,
                                                      final Commerciant commerciant) {
+        final int numberOfLastCharsToBeDeleted = 4;
         double totalAmount = 0;
         for (JsonNode transaction : transactions) {
             if (transaction.has("amount") && transaction.has("commerciant")) {
@@ -160,10 +161,13 @@ public final class CreateCommands {
             }
             if (transaction.has("receiverIBAN") && transaction.has("transferType")
                     && transaction.has("amount")) {
-                String amountString = transaction.get("amount").asText();
-                String numericPart = amountString.substring(0, amountString.length() - 4);
-                double value = Double.parseDouble(numericPart);
-                totalAmount += value;
+                if (!transaction.get("transferType").asText().equals("received")) {
+                    String amountString = transaction.get("amount").asText();
+                    String numericPart = amountString.substring(0, amountString.length()
+                            - numberOfLastCharsToBeDeleted);
+                    double value = Double.parseDouble(numericPart);
+                    totalAmount += value;
+                }
             }
         }
         return totalAmount;
@@ -180,7 +184,8 @@ public final class CreateCommands {
         int transactionsNumber = 0;
         HashMap<String, Commerciant> commerciants = BankingInfo.getCommerciants();
         for (JsonNode transaction : transactions) {
-            if (transaction.has("amount") && transaction.get("amount").isNumber() && transaction.has("commerciant")) {
+            if (transaction.has("amount") && transaction.get("amount").isNumber()
+                    && transaction.has("commerciant")) {
                 Commerciant commerciant = commerciants.get(transaction.get("commerciant").asText());
                 if (commerciant.getType().equals(type)) {
                     transactionsNumber += 1;

@@ -15,10 +15,12 @@ public final class ServicePlanUpgrade {
     private static final double SILVER_AMOUNT = 100;
     private static final double SILVER_TO_GOLD_AMOUNT = 250;
     private static final double GOLD_AMOUNT = 350;
+
     private ServicePlanUpgrade() {
         throw new UnsupportedOperationException("UtilityClass");
 
     }
+
     /**
      * Upgrades the user's plan based on the provided command.
      *
@@ -71,7 +73,7 @@ public final class ServicePlanUpgrade {
         double rate = exchangeRate.findExchangeRate("RON", account.getCurrency());
         if (currentType.equals(ServicePlanFactory.PlanType.silver)) {
             ObjectNode descriptionNode = new ObjectMapper().createObjectNode();
-            descriptionNode.put("description","The user already has the silver plan.");
+            descriptionNode.put("description", "The user already has the silver plan.");
             descriptionNode.put("timestamp", timestamp);
             user.getTransactions().add(descriptionNode);
             account.getAccountTransaction().add(descriptionNode);

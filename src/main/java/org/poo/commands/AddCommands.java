@@ -33,11 +33,17 @@ public final class AddCommands {
                             users.get(j).getAccounts());
             if (account != null) {
                 if (account.getClass().equals(BusinessAccount.class)) {
+                    if (!account.getManagers().contains(user)
+                            && !account.getEmployees().contains(user)
+                            && !account.getOwner().equals(user)) {
+                        return;
+                    }
                     if (account.getEmployees().contains(user)) {
-                        if (command.getAmount() > account.getDepositLimit()) {
+                        if (command.getAmount() >= account.getDepositLimit()) {
                             return;
                         }
                     }
+
                     account.addFunds(command.getAmount());
                     if (account.getAccountDeposits().containsKey(command.getEmail())) {
                         account.getAccountDeposits().put(command.getEmail(), command.getAmount()
