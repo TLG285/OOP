@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import lombok.Getter;
 import lombok.Setter;
-import org.poo.businessaccounts.BusinessVisitor;
 import org.poo.commands.CreateCommands;
 import org.poo.entities.Commerciant;
 import org.poo.entities.User;
@@ -265,15 +264,6 @@ public class Account {
         return;
     }
 
-    /**
-     * Accepts a business account visitor to perform operations on this account.
-     *
-     * @param visitor The visitor to accept.
-     */
-    public void accept(final BusinessVisitor.BusinessAccountVisitor visitor) {
-        // Placeholder: accept visitor if implemented
-        return;
-    }
 
     /**
      * Returns the type of the account.

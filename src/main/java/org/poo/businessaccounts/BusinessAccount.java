@@ -66,14 +66,7 @@ public class BusinessAccount extends Account {
         }
     }
 
-    /**
-     * Accepts a business account visitor.
-     * @param visitor The visitor to accept.
-     */
-    @Override
-    public void accept(final BusinessVisitor.BusinessAccountVisitor visitor) {
-        // Implementation for visitor pattern
-    }
+
 
     /**
      * Gets the total spending for the given user.

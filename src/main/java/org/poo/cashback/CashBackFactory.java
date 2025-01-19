@@ -8,8 +8,6 @@ import org.poo.entities.User;
  * Factory class for creating different types of cashback calculations.
  */
 public final class CashBackFactory {
-
-    // Private constructor to prevent instantiation
     private CashBackFactory() {
         throw new UnsupportedOperationException("Utility class cannot be instantiated.");
     }
